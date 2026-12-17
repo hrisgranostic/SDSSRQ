@@ -16,6 +16,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
   :root { --teal: #1a9aa8; --dark: #0f4c55; --line: #cfd8dc; --bg: #f5f8f9; --danger: #c62828; }
   * { box-sizing: border-box; }
@@ -349,6 +350,13 @@
         <button type="button" class="btn sekunder" id="unduh-rekap-soal">Rekap Jawaban, judul Soal 1, Soal 2, dst (.xlsx)</button>
         <button type="button" class="btn sekunder" id="unduh-rekap-teks">Rekap Jawaban, judul teks pertanyaan (.xlsx)</button>
       </div>
+      <h3 style="margin-top:18px">PDF jawaban massal (tanpa interpretasi)</h3>
+      <p class="intro">Semua peserta yang sudah mengisi sesuai pilihan perusahaan di atas. Pilih <b>ZIP</b> untuk 1 file PDF per orang, atau <b>1 PDF gabungan</b> untuk semua orang dalam satu file (lebih gampang dibuka di HP). Butuh waktu sekitar 1 detik per orang, jangan tutup halaman sampai selesai.</p>
+      <div class="aksi">
+        <button type="button" class="btn sekunder" id="pdf-massal-zip">PDF per orang (.zip)</button>
+        <button type="button" class="btn sekunder" id="pdf-massal-satu">1 PDF gabungan (.pdf)</button>
+      </div>
+      <div id="info-pdf-massal" class="pesan" hidden></div>
       <p class="kecil-teks" id="info-rekap"></p>
     </div>
 
@@ -442,7 +450,7 @@
           <li>Tab <b>Form Kertas</b>: mencetak formulir SDS 30 + SRQ 20 di kertas A4 untuk peserta yang kesulitan mengisi online. Pilih <b>Sudah terisi nama peserta</b> (identitas otomatis dari data bulk import / tambah 1-1, bisa difilter per perusahaan dan hanya yang belum mengisi) atau <b>Kosong</b>. Tiap peserta 3 halaman. Jawaban kertas nanti diketik admin lewat tab Tambah 1-1 / dicatat manual.</li>
           <li>Tab <b>Rekap</b>: pilih perusahaan (atau semua), lalu <b>Unduh Rekap (.xlsx)</b>. File berformat sama dengan Excel SDS-SRQ acuan (sheet Kriteria SDS-SRQ, SDS 30, SRQ 20) sehingga bisa diunggah langsung ke MCU Processor. Jangan mengubah nama sheet maupun judul kolom. Kelaikan (Fit to Work / Fit with Notice) tidak ada di file ini karena dihitung oleh MCU Processor; lihatnya di tab Hasil atau dashboard perusahaan. <b>Unduh jawaban per soal (.csv)</b> berisi nilai tiap soal.</li>
           <li><b>Rekap Jawaban (tanpa interpretasi)</b> di tab Rekap ada 2 macam: judul kolom <i>Soal 1, Soal 2, dst</i>, atau judul kolom berupa <i>teks pertanyaan</i> SDS dan SRQ. Isinya data pengisi + jawaban saja (SDS nilai 1 sampai 7, SRQ Ya/Tidak), tanpa skor dan kelaikan.</li>
-          <li><b>PDF jawaban per orang</b>: tombol <b>PDF</b> di tab Hasil, di daftar Sudah mengisi pada dashboard perusahaan, atau <b>Unduh PDF jawaban</b> di jendela Lihat. Isinya data pengisi, tanda tangan, dan semua jawaban SDS 30 + SRQ-20, <b>tanpa interpretasi</b> (tanpa skor, kategori, kelaikan).</li>
+          <li><b>PDF jawaban per orang</b>: tombol <b>PDF</b> di tab Hasil, di daftar Sudah mengisi pada dashboard perusahaan, atau <b>Unduh PDF jawaban</b> di jendela Lihat. Untuk <b>massal</b>: tab Rekap bagian <b>PDF jawaban massal</b> (ikut pilihan perusahaan), pilih ZIP (1 PDF per orang) atau 1 PDF gabungan. Tombol <b>PDF jawaban massal</b> di dashboard perusahaan langsung membawa ke sana. Isinya data pengisi, tanda tangan, dan semua jawaban SDS 30 + SRQ-20, <b>tanpa interpretasi</b> (tanpa skor, kategori, kelaikan).</li>
           <li><b>Aturan penilaian</b>: skor dimensi SDS 5 sampai 9 = Stres Ringan, 10 sampai 24 = Sedang, 25 ke atas = Berat. Jika ada satu dimensi yang tidak Ringan, kelaikan SDS = <i>Fit with Notice</i>. SRQ dengan 6 jawaban Ya atau lebih = terindikasi gangguan mental emosional = <i>Fit with Notice</i>. Selain itu <i>Fit to Work</i>.</li>
         </ul></details>
 
@@ -470,6 +478,7 @@
           <button type="button" class="btn kecil" id="per-tambah">+ Peserta</button>
           <button type="button" class="btn sekunder kecil" id="per-belum">Belum mengisi (.xlsx)</button>
           <button type="button" class="btn sekunder kecil" id="per-rekap">Rekap hasil (.xlsx)</button>
+          <button type="button" class="btn sekunder kecil" id="per-pdf">PDF jawaban massal</button>
         </div>
       </div>
       <h2 id="per-judul" style="font-size:1.25rem"></h2>
@@ -960,6 +969,7 @@
   $("per-tambah").addEventListener("click", () => { const r = data.find(x => kunciPer(x.identitas.perusahaan) === perAktif); siapkanTambah(r ? r.identitas.perusahaan.trim() : ""); });
   $("per-belum").addEventListener("click", () => unduhDaftar(data.filter(x => x.sumber !== "mandiri" && x.status !== "selesai" && kunciPer(x.identitas.perusahaan) === perAktif), namaFile("xlsx", tglHariIni(), "Belum Mengisi", namaPer(perAktif))));
   $("per-rekap").addEventListener("click", () => { $("r-per").value = perAktif; infoRekap(); $("unduh-rekap").click(); });
+  $("per-pdf").addEventListener("click", () => { $("r-per").value = perAktif; infoRekap(); pilihTab("tab-rekap"); $("pdf-massal-zip").scrollIntoView({ behavior: "smooth", block: "center" }); });
   $("btn-kembali-per").addEventListener("click", () => bukaPerusahaan(asalPer));
 
   // ====== TAMBAH 1-1 ======
@@ -1561,102 +1571,190 @@
     });
   }
 
+  // Gambar satu orang ke doc, mulai di halaman yang sedang aktif. Mengembalikan nomor halaman terakhirnya.
+  async function gambarJawaban(doc, r, logo) {
+    const i = r.identitas || {};
+    const L = 15, R = 195, W = R - L;
+    let y = 12;
+    if (logo) { const h = 12, w = h * logo.w / logo.h; doc.addImage(logo.data, "JPEG", L, y, w, h); }
+    y += 18;
+    doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+    doc.text("LEMBAR JAWABAN SURVEI DIAGNOSIS STRES (SDS 30) & SRQ-20", 105, y, { align: "center" });
+    y += 7;
+
+    // Identitas (kiri) + tanda tangan (kanan)
+    const ident = [["Nama Lengkap", i.nama], ["NIP", i.nip], ["No. RM", i.norm || "-"], ["Tanggal Lahir", tglIndo(i.tglLahir)],
+      ["Nama Perusahaan", i.perusahaan], ["Waktu Pengisian", waktuLokal(r.dikirimPada)]];
+    const kotakX = 140, kotakW = R - kotakX;
+    doc.autoTable({
+      startY: y, margin: { left: L, right: R - kotakX + 4 }, theme: "plain",
+      styles: { font: "helvetica", fontSize: 10, cellPadding: { top: 1.2, bottom: 1.2, left: 0, right: 1 }, textColor: 0 },
+      columnStyles: { 0: { cellWidth: 34, fontStyle: "bold" }, 1: { cellWidth: 3 } },
+      body: ident.map(([k, v]) => [k, ":", String(v ?? "")])
+    });
+    const yIdent = doc.lastAutoTable.finalY;
+    const kotakH = Math.max(32, yIdent - y);
+    doc.setDrawColor(0); doc.setLineWidth(0.3); doc.rect(kotakX, y, kotakW, kotakH);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+    doc.text("Tanda Tangan Pengisi", kotakX + kotakW / 2, y + 4.5, { align: "center" });
+    const ttd = await gambarKeJpeg(r.tandaTangan);
+    if (ttd) {
+      const maksW = kotakW - 4, maksH = kotakH - 8;
+      let w = maksW, h = w * ttd.h / ttd.w; if (h > maksH) { h = maksH; w = h * ttd.w / ttd.h; }
+      doc.addImage(ttd.data, "JPEG", kotakX + (kotakW - w) / 2, y + 6, w, h);
+    } else {
+      doc.text("(tidak ada)", kotakX + kotakW / 2, y + kotakH / 2 + 2, { align: "center" });
+    }
+    y = Math.max(yIdent, y + kotakH) + 4;
+    doc.setFontSize(9);
+    if (r.pernyataan) { doc.text("Pengisi menyatakan bahwa kuesioner ini diisi sendiri dengan jujur (dicentang saat mengirim).", L, y); y += 6; }
+
+    const gayaTabel = {
+      theme: "grid", margin: { left: L, right: 210 - R, top: 15, bottom: 16 }, rowPageBreak: "avoid",
+      styles: { font: "helvetica", fontSize: 9, cellPadding: 1.5, lineColor: 0, lineWidth: 0.2, textColor: 0, valign: "middle" },
+      headStyles: { fillColor: [230, 230, 230], textColor: 0, fontStyle: "bold", halign: "center" }
+    };
+
+    // SDS 30
+    doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+    doc.text("A. Survei Diagnosis Stres Kerja (SDS 30)", L, y); y += 4.5;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+    const legenda = doc.splitTextToSize("Nilai: " + LABEL_SDS.map((t, k) => `${k + 1} = ${t}`).join(", ") + " menimbulkan stres.", W);
+    doc.text(legenda, L, y); y += legenda.length * 3.6 + 1;
+    doc.autoTable({ ...gayaTabel, startY: y,
+      head: [["No", "Kondisi yang diuraikan", "Jawaban"]],
+      columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { cellWidth: 38, halign: "center" } },
+      body: SDS.map((t, k) => { const v = nilaiSDS(r.sds?.[k + 1]); return [k + 1, t, v ? `${v} (${LABEL_SDS[v - 1]})` : "-"]; })
+    });
+
+    // SRQ-20: lanjut di bawah SDS, pindah halaman bila sisa ruang tidak cukup
+    y = doc.lastAutoTable.finalY + 8;
+    if (y > 240) { doc.addPage(); y = 15; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+    doc.text("B. Self Reporting Questionnaire (SRQ-20)", L, y); y += 4.5;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+    doc.text("Keluhan yang dialami dalam 30 hari terakhir. Jawaban: Ya atau Tidak.", L, y); y += 3;
+    doc.autoTable({ ...gayaTabel, startY: y,
+      head: [["No", "Pertanyaan", "Jawaban"]],
+      columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { cellWidth: 25, halign: "center" } },
+      body: SRQ.map((t, k) => [k + 1, t, teksSRQ(r.srq?.[k + 1]) || "-"])
+    });
+    return doc.getNumberOfPages();
+  }
+
+  // Kaki halaman untuk halaman dari..sampai milik satu orang (nomor halaman dihitung per orang)
+  function kakiJawaban(doc, r, dari, sampai, dicetak) {
+    const i = r.identitas || {}, total = sampai - dari + 1;
+    for (let h = dari; h <= sampai; h++) {
+      doc.setPage(h); doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(90);
+      doc.text(`${i.nama || ""}  |  NIP ${i.nip || ""}  |  Diunduh ${dicetak}`, 15, 289);
+      doc.text(`Halaman ${h - dari + 1} dari ${total}`, 195, 289, { align: "right" });
+      doc.text("Survei Diagnosis SDS & SRQ © 2026 PT Persada Medika Utama.", 105, 293, { align: "center" });
+      doc.setTextColor(0);
+    }
+  }
+
+  const docBaru = () => new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  async function logoPdf() { const el = document.querySelector("header.kp img.logo"); return gambarKeJpeg(el && el.src); }
+  function cekLibPdf() { if (!window.jspdf || !window.jspdf.jsPDF) { alert("Library PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman."); return false; } return true; }
+  const namaPdf = (r) => namaFile("pdf", tglHariIni(), "Jawaban SDS SRQ", r.identitas?.nama, r.identitas?.nip);
+  function unduhBlob(blob, nama) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nama;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+
   async function unduhPdfJawaban(id, tombol) {
-    if (!window.jspdf || !window.jspdf.jsPDF) return alert("Library PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+    if (!cekLibPdf()) return;
     const teksAsli = tombol ? tombol.textContent : "";
     if (tombol) { tombol.disabled = true; tombol.textContent = "Menyiapkan…"; }
     try {
       const j = await api("detail", { id });
       if (!j.ok) return alert(j.pesan);
-      const r = j.data, i = r.identitas || {};
+      const r = j.data;
       if (r.status !== "selesai") return alert("Peserta ini belum mengisi survei.");
-      const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-      const L = 15, R = 195, W = R - L;
-      let y = 12;
-      const elLogo = document.querySelector("header.kp img.logo");
-      const logo = await gambarKeJpeg(elLogo && elLogo.src);
-      if (logo) { const h = 12, w = h * logo.w / logo.h; doc.addImage(logo.data, "JPEG", L, y, w, h); }
-      y += 18;
-      doc.setFont("helvetica", "bold"); doc.setFontSize(13);
-      doc.text("LEMBAR JAWABAN SURVEI DIAGNOSIS STRES (SDS 30) & SRQ-20", 105, y, { align: "center" });
-      y += 7;
-
-      // Identitas (kiri) + tanda tangan (kanan)
-      const ident = [["Nama Lengkap", i.nama], ["NIP", i.nip], ["No. RM", i.norm || "-"], ["Tanggal Lahir", tglIndo(i.tglLahir)],
-        ["Nama Perusahaan", i.perusahaan], ["Waktu Pengisian", waktuLokal(r.dikirimPada)]];
-      const kotakX = 140, kotakW = R - kotakX;
-      doc.autoTable({
-        startY: y, margin: { left: L, right: R - kotakX + 4 }, theme: "plain",
-        styles: { font: "helvetica", fontSize: 10, cellPadding: { top: 1.2, bottom: 1.2, left: 0, right: 1 }, textColor: 0 },
-        columnStyles: { 0: { cellWidth: 34, fontStyle: "bold" }, 1: { cellWidth: 3 } },
-        body: ident.map(([k, v]) => [k, ":", String(v ?? "")])
-      });
-      const yIdent = doc.lastAutoTable.finalY;
-      const kotakH = Math.max(32, yIdent - y);
-      doc.setDrawColor(0); doc.setLineWidth(0.3); doc.rect(kotakX, y, kotakW, kotakH);
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-      doc.text("Tanda Tangan Pengisi", kotakX + kotakW / 2, y + 4.5, { align: "center" });
-      const ttd = await gambarKeJpeg(r.tandaTangan);
-      if (ttd) {
-        const maksW = kotakW - 4, maksH = kotakH - 8;
-        let w = maksW, h = w * ttd.h / ttd.w; if (h > maksH) { h = maksH; w = h * ttd.w / ttd.h; }
-        doc.addImage(ttd.data, "JPEG", kotakX + (kotakW - w) / 2, y + 6, w, h);
-      } else {
-        doc.text("(tidak ada)", kotakX + kotakW / 2, y + kotakH / 2 + 2, { align: "center" });
-      }
-      y = Math.max(yIdent, y + kotakH) + 4;
-      doc.setFontSize(9);
-      const pernyataan = r.pernyataan ? "Pengisi menyatakan bahwa kuesioner ini diisi sendiri dengan jujur (dicentang saat mengirim)." : "";
-      if (pernyataan) { doc.text(pernyataan, L, y); y += 6; }
-
-      const gayaTabel = {
-        theme: "grid", margin: { left: L, right: 210 - R, top: 15, bottom: 16 }, rowPageBreak: "avoid",
-        styles: { font: "helvetica", fontSize: 9, cellPadding: 1.5, lineColor: 0, lineWidth: 0.2, textColor: 0, valign: "middle" },
-        headStyles: { fillColor: [230, 230, 230], textColor: 0, fontStyle: "bold", halign: "center" }
-      };
-
-      // SDS 30
-      doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-      doc.text("A. Survei Diagnosis Stres Kerja (SDS 30)", L, y); y += 4.5;
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-      const legenda = "Nilai: " + LABEL_SDS.map((t, k) => `${k + 1} = ${t}`).join(", ") + " menimbulkan stres.";
-      const barisLegenda = doc.splitTextToSize(legenda, W);
-      doc.text(barisLegenda, L, y); y += barisLegenda.length * 3.6 + 1;
-      doc.autoTable({ ...gayaTabel, startY: y,
-        head: [["No", "Kondisi yang diuraikan", "Jawaban"]],
-        columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { cellWidth: 38, halign: "center" } },
-        body: SDS.map((t, k) => { const v = nilaiSDS(r.sds?.[k + 1]); return [k + 1, t, v ? `${v} (${LABEL_SDS[v - 1]})` : "-"]; })
-      });
-
-      // SRQ-20: lanjut di bawah SDS, pindah halaman bila sisa ruang tidak cukup
-      y = doc.lastAutoTable.finalY + 8;
-      if (y > 240) { doc.addPage(); y = 15; }
-      doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-      doc.text("B. Self Reporting Questionnaire (SRQ-20)", L, y); y += 4.5;
-      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
-      doc.text("Keluhan yang dialami dalam 30 hari terakhir. Jawaban: Ya atau Tidak.", L, y); y += 3;
-      doc.autoTable({ ...gayaTabel, startY: y,
-        head: [["No", "Pertanyaan", "Jawaban"]],
-        columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { cellWidth: 25, halign: "center" } },
-        body: SRQ.map((t, k) => [k + 1, t, teksSRQ(r.srq?.[k + 1]) || "-"])
-      });
-
-      // Kaki halaman
-      const total = doc.getNumberOfPages(), dicetak = waktuLokal(new Date().toISOString());
-      for (let h = 1; h <= total; h++) {
-        doc.setPage(h); doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(90);
-        doc.text(`${i.nama || ""}  |  NIP ${i.nip || ""}  |  Diunduh ${dicetak}`, L, 289);
-        doc.text(`Halaman ${h} dari ${total}`, R, 289, { align: "right" });
-        doc.text("Survei Diagnosis SDS & SRQ © 2026 PT Persada Medika Utama.", 105, 293, { align: "center" });
-        doc.setTextColor(0);
-      }
-      doc.save(namaFile("pdf", tglHariIni(), "Jawaban SDS SRQ", i.nama, i.nip));
+      const doc = docBaru();
+      const akhir = await gambarJawaban(doc, r, await logoPdf());
+      kakiJawaban(doc, r, 1, akhir, waktuLokal(new Date().toISOString()));
+      doc.save(namaPdf(r));
     } catch (e) {
       alert("Gagal membuat PDF: " + (e && e.message ? e.message : e));
     } finally {
       if (tombol) { tombol.disabled = false; tombol.textContent = teksAsli; }
     }
   }
+
+  // ====== PDF JAWABAN MASSAL (ikut pilihan perusahaan di tab Rekap) ======
+  // Tanda tangan hanya ada di "detail", jadi diambil per orang (3 sekaligus) sambil menampilkan progres.
+  async function ambilDetailMassal(daftar, lapor) {
+    const hasil = new Array(daftar.length), gagal = [];
+    let lanjut = 0, selesai = 0;
+    const pekerja = async () => {
+      while (lanjut < daftar.length) {
+        const k = lanjut++, r = daftar[k];
+        let j = await api("detail", { id: r.id });
+        if (!j.ok && j.sesi !== false) j = await api("detail", { id: r.id });   // coba sekali lagi
+        if (j.sesi === false) throw new Error("Sesi habis. Silakan masuk lagi.");
+        if (j.ok && j.data && j.data.status === "selesai") hasil[k] = j.data; else gagal.push(r.identitas.nama + " (" + r.identitas.nip + ")");
+        lapor(++selesai, daftar.length);
+      }
+    };
+    await Promise.all([pekerja(), pekerja(), pekerja()]);
+    return { data: hasil.filter(Boolean), gagal };
+  }
+
+  let pdfMassalJalan = false;
+  async function unduhPdfMassal(mode) {
+    if (pdfMassalJalan) return;
+    if (!cekLibPdf()) return;
+    if (mode === "zip" && typeof JSZip === "undefined") return alert("Library ZIP belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+    const sel = rekap_data(); if (!sel.length) return alert("Belum ada data untuk diunduh.");
+    const urut = [...sel].sort((x, y) => kunciPer(x.identitas.perusahaan).localeCompare(kunciPer(y.identitas.perusahaan)) || String(x.identitas.nama).localeCompare(String(y.identitas.nama)));
+    const namaPer = namaPerPilihan("r-per") || "Semua Perusahaan";
+    const tombol = [$("pdf-massal-zip"), $("pdf-massal-satu")], info = $("info-pdf-massal");
+    pdfMassalJalan = true; tombol.forEach(b => b.disabled = true);
+    pesanDi(info, `Mengambil data 0 dari ${urut.length} peserta… Jangan tutup halaman ini.`, "info");
+    try {
+      const { data: daftar, gagal } = await ambilDetailMassal(urut, (n, t) => pesanDi(info, `Mengambil data ${n} dari ${t} peserta… Jangan tutup halaman ini.`, "info"));
+      if (!daftar.length) throw new Error("Tidak ada data yang berhasil diambil.");
+      const logo = await logoPdf(), dicetak = waktuLokal(new Date().toISOString());
+      let blob, nama;
+      if (mode === "zip") {
+        const zip = new JSZip(), dipakai = {};
+        for (let k = 0; k < daftar.length; k++) {
+          pesanDi(info, `Membuat PDF ${k + 1} dari ${daftar.length}…`, "info");
+          const doc = docBaru(), akhir = await gambarJawaban(doc, daftar[k], logo);
+          kakiJawaban(doc, daftar[k], 1, akhir, dicetak);
+          const dasar = namaPdf(daftar[k]); let n = dasar, c = 1;
+          while (dipakai[n]) n = dasar.replace(/\.pdf$/, ` (${++c}).pdf`);
+          dipakai[n] = true;
+          zip.file(n, doc.output("arraybuffer"));
+          if (k % 5 === 4) await new Promise(t => setTimeout(t, 0));   // beri napas ke browser HP
+        }
+        pesanDi(info, "Mengemas file ZIP…", "info");
+        blob = await zip.generateAsync({ type: "blob" });
+        nama = namaFile("zip", tglHariIni(), "PDF Jawaban SDS SRQ", namaPer);
+      } else {
+        const doc = docBaru();
+        for (let k = 0; k < daftar.length; k++) {
+          pesanDi(info, `Menyusun halaman peserta ${k + 1} dari ${daftar.length}…`, "info");
+          if (k > 0) doc.addPage();
+          const dari = doc.getNumberOfPages(), akhir = await gambarJawaban(doc, daftar[k], logo);
+          kakiJawaban(doc, daftar[k], dari, akhir, dicetak);
+          if (k % 5 === 4) await new Promise(t => setTimeout(t, 0));
+        }
+        blob = doc.output("blob");
+        nama = namaFile("pdf", tglHariIni(), "PDF Jawaban SDS SRQ Gabungan", namaPer);
+      }
+      unduhBlob(blob, nama);
+      pesanDi(info, `Selesai: ${daftar.length} peserta.` + (gagal.length ? ` Gagal diambil (${gagal.length}): ${gagal.join(", ")}. Coba unduh ulang.` : ""), gagal.length ? "err" : "ok");
+    } catch (e) {
+      pesanDi(info, "Gagal: " + (e && e.message ? e.message : e), "err");
+    } finally {
+      pdfMassalJalan = false; tombol.forEach(b => b.disabled = false);
+    }
+  }
+  $("pdf-massal-zip").addEventListener("click", () => unduhPdfMassal("zip"));
+  $("pdf-massal-satu").addEventListener("click", () => unduhPdfMassal("satu"));
 
   // ====== PENGGUNA (super admin) ======
   async function muatPengguna() {
