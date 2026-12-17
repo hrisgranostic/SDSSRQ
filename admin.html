@@ -14,6 +14,8 @@
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"></script>
 <style>
   :root { --teal: #1a9aa8; --dark: #0f4c55; --line: #cfd8dc; --bg: #f5f8f9; --danger: #c62828; }
   * { box-sizing: border-box; }
@@ -341,6 +343,12 @@
         <button type="button" class="btn" id="unduh-rekap">Unduh Rekap (.xlsx)</button>
         <button type="button" class="btn sekunder" id="unduh-csv">Unduh jawaban per soal (.csv)</button>
       </div>
+      <h3 style="margin-top:18px">Rekap jawaban (tanpa interpretasi)</h3>
+      <p class="intro">Berisi data pengisi dan jawaban tiap soal saja, tanpa skor, kategori, maupun kelaikan. Satu file berisi sheet <b>SDS 30</b>, <b>SRQ 20</b>, dan <b>Keterangan</b> (arti nilai jawaban).</p>
+      <div class="aksi">
+        <button type="button" class="btn sekunder" id="unduh-rekap-soal">Rekap Jawaban, judul Soal 1, Soal 2, dst (.xlsx)</button>
+        <button type="button" class="btn sekunder" id="unduh-rekap-teks">Rekap Jawaban, judul teks pertanyaan (.xlsx)</button>
+      </div>
       <p class="kecil-teks" id="info-rekap"></p>
     </div>
 
@@ -433,6 +441,8 @@
           <li>Tab <b>Hasil</b>: daftar yang sudah mengisi. Klik <b>Lihat</b> untuk skor tiap dimensi, kelaikan, tanda tangan, dan semua jawaban.</li>
           <li>Tab <b>Form Kertas</b>: mencetak formulir SDS 30 + SRQ 20 di kertas A4 untuk peserta yang kesulitan mengisi online. Pilih <b>Sudah terisi nama peserta</b> (identitas otomatis dari data bulk import / tambah 1-1, bisa difilter per perusahaan dan hanya yang belum mengisi) atau <b>Kosong</b>. Tiap peserta 3 halaman. Jawaban kertas nanti diketik admin lewat tab Tambah 1-1 / dicatat manual.</li>
           <li>Tab <b>Rekap</b>: pilih perusahaan (atau semua), lalu <b>Unduh Rekap (.xlsx)</b>. File berformat sama dengan Excel SDS-SRQ acuan (sheet Kriteria SDS-SRQ, SDS 30, SRQ 20) sehingga bisa diunggah langsung ke MCU Processor. Jangan mengubah nama sheet maupun judul kolom. Kelaikan (Fit to Work / Fit with Notice) tidak ada di file ini karena dihitung oleh MCU Processor; lihatnya di tab Hasil atau dashboard perusahaan. <b>Unduh jawaban per soal (.csv)</b> berisi nilai tiap soal.</li>
+          <li><b>Rekap Jawaban (tanpa interpretasi)</b> di tab Rekap ada 2 macam: judul kolom <i>Soal 1, Soal 2, dst</i>, atau judul kolom berupa <i>teks pertanyaan</i> SDS dan SRQ. Isinya data pengisi + jawaban saja (SDS nilai 1 sampai 7, SRQ Ya/Tidak), tanpa skor dan kelaikan.</li>
+          <li><b>PDF jawaban per orang</b>: tombol <b>PDF</b> di tab Hasil, di daftar Sudah mengisi pada dashboard perusahaan, atau <b>Unduh PDF jawaban</b> di jendela Lihat. Isinya data pengisi, tanda tangan, dan semua jawaban SDS 30 + SRQ-20, <b>tanpa interpretasi</b> (tanpa skor, kategori, kelaikan).</li>
           <li><b>Aturan penilaian</b>: skor dimensi SDS 5 sampai 9 = Stres Ringan, 10 sampai 24 = Sedang, 25 ke atas = Berat. Jika ada satu dimensi yang tidak Ringan, kelaikan SDS = <i>Fit with Notice</i>. SRQ dengan 6 jawaban Ya atau lebih = terindikasi gangguan mental emosional = <i>Fit with Notice</i>. Selain itu <i>Fit to Work</i>.</li>
         </ul></details>
 
@@ -813,7 +823,8 @@
         <td>${esc(r.identitas.perusahaan)}</td><td>${badgeSumber(r.sumber)}</td><td class="c">${n.srqJumlahY}</td>
         <td>${badge(n.kelaikanSRQ, n.kelaikanSRQ === "Fit to Work" ? "b-ok" : "b-warn")}</td><td class="c">${n.totalSDS ?? ""}</td>
         <td>${badge(n.kelaikanSDS, n.kelaikanSDS === "Fit to Work" ? "b-ok" : "b-warn")}</td>
-        <td><button type="button" class="btn sekunder kecil" data-aksi="lihat" data-id="${esc(r.id)}">Lihat</button></td></tr>`;
+        <td style="white-space:nowrap"><button type="button" class="btn sekunder kecil" data-aksi="lihat" data-id="${esc(r.id)}">Lihat</button>
+        <button type="button" class="btn sekunder kecil" data-aksi="pdf" data-id="${esc(r.id)}">PDF</button></td></tr>`;
     }).join("") || `<tr><td colspan="11" class="intro">Belum ada hasil.</td></tr>`;
     pager($("hal-hasil"), f.length, halHasil, (h) => { halHasil = h; renderHasil(); });
   }
@@ -834,7 +845,7 @@
     const r = j.data, i = r.identitas, n = hitungPenilaian(r);
     const sdsRows = SDS.map((t, k) => `<tr><td class="no">${k + 1}</td><td>${esc(t)}</td><td class="c">${esc(r.sds?.[k + 1] ?? "")}</td></tr>`).join("");
     const srqRows = SRQ.map((t, k) => `<tr><td class="no">${k + 1}</td><td>${esc(t)}</td><td class="c">${esc(r.srq?.[k + 1] ?? "")}</td></tr>`).join("");
-    bukaModal(`<div class="toolbar"><h2 style="margin:0">Detail Hasil</h2><button type="button" class="btn sekunder kecil" data-tutup>Tutup</button></div>
+    bukaModal(`<div class="toolbar"><h2 style="margin:0">Detail Hasil</h2><div class="aksi" style="margin:0"><button type="button" class="btn sekunder kecil" data-aksi="pdf" data-id="${esc(r.id)}">Unduh PDF jawaban</button><button type="button" class="btn sekunder kecil" data-tutup>Tutup</button></div></div>
       <div class="kv"><div>Nama Lengkap</div><div>${esc(i.nama)}</div><div>NIP</div><div>${esc(i.nip)}</div><div>No. RM</div><div>${esc(i.norm)}</div>
         <div>Tanggal Lahir</div><div>${esc(tglIndo(i.tglLahir))}</div><div>Nama Perusahaan</div><div>${esc(i.perusahaan)}</div>
         <div>Pernyataan pengisi</div><div>${r.pernyataan ? "Menyatakan mengisi sendiri dengan jujur (dicentang saat mengirim)" : "-"}</div>
@@ -871,6 +882,7 @@
     const b = e.target.closest("button[data-aksi]"); if (!b) return;
     const a = b.dataset.aksi, id = b.dataset.id, r = data.find(x => x.id === id);
     if (a === "lihat") return lihatDetail(id);
+    if (a === "pdf") return unduhPdfJawaban(id, b);
     if (a === "edit" && r) return formEdit(r);
     if (a === "hapus" && r) {
       const peringatan = r.status === "selesai" ? `\n\nPeserta ini SUDAH mengisi. Jawabannya ikut terhapus.` : "";
@@ -936,6 +948,7 @@
       <td class="c">${n.srqJumlahY}</td><td>${badge(n.kelaikanSRQ, n.kelaikanSRQ === "Fit to Work" ? "b-ok" : "b-warn")}</td><td class="c">${n.totalSDS ?? ""}</td>
       <td>${badge(n.kelaikanSDS, n.kelaikanSDS === "Fit to Work" ? "b-ok" : "b-warn")}</td>
       <td style="white-space:nowrap"><button type="button" class="btn sekunder kecil" data-aksi="lihat" data-id="${esc(r.id)}">Lihat</button>
+      <button type="button" class="btn sekunder kecil" data-aksi="pdf" data-id="${esc(r.id)}">PDF</button>
       <button type="button" class="btn sekunder kecil" data-aksi="edit" data-id="${esc(r.id)}">Edit identitas</button>
       ${isSuper() ? `<button type="button" class="btn bahaya kecil" data-aksi="hapus" data-id="${esc(r.id)}">Hapus</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="10" class="intro">${q ? "Tidak ada yang cocok." : "Belum ada yang mengisi."}</td></tr>`;
     pager($("hal-per-aktivitas"), urutAktivitas.length, halAktivitas, (h) => { halAktivitas = h; renderPerusahaan(); }, UKURAN_AKTIVITAS);
@@ -1465,6 +1478,185 @@
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
     a.download = namaFile("csv", tglHariIni(), "Jawaban per Soal", namaPerPilihan("r-per") || "Semua Perusahaan"); a.click(); URL.revokeObjectURL(a.href);
   });
+
+  // ====== REKAP JAWABAN (tanpa interpretasi): judul "Soal n" atau judul teks pertanyaan ======
+  const LABEL_SDS = ["tidak pernah", "jarang sekali", "jarang", "kadang-kadang", "sering", "sering kali", "selalu"];
+  const nilaiSDS = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= 7 ? n : null; };
+  const teksSRQ = (v) => { const s = String(v ?? "").toUpperCase(); return s === "Y" ? "Ya" : s === "T" ? "Tidak" : ""; };
+  const dd2 = (n) => String(n).padStart(2, "0");
+  function waktuLokal(iso) { const d = new Date(iso); return isNaN(d) ? "" : `${dd2(d.getDate())}-${dd2(d.getMonth() + 1)}-${d.getFullYear()} ${dd2(d.getHours())}:${dd2(d.getMinutes())}`; }
+  function tglDMY(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || ""); }
+  const labelSumber = (s) => s === "bulk" ? "Bulk" : s === "tambahan" ? "Tambahan" : s === "mandiri" ? "Mandiri" : (s || "");
+  const JUDUL_IDENT = ["No", "Tanggal Pengisian", "Nama Lengkap", "NIP", "No. RM", "Tanggal Lahir", "Nama Perusahaan", "Sumber"];
+  const LEBAR_IDENT = [6, 18, 30, 18, 12, 14, 30, 11];
+
+  function sheetJawaban(wb, nama, baris, teksSoal, pakaiTeks, ambil) {
+    const ws = wb.addWorksheet(nama);
+    const judul = [...JUDUL_IDENT, ...teksSoal.map((t, k) => pakaiTeks ? t : "Soal " + (k + 1))];
+    judul.forEach((t, k) => {
+      const c = ws.getCell(1, k + 1); c.value = t; c.border = GARIS;
+      c.font = { name: "Calibri", size: pakaiTeks && k >= JUDUL_IDENT.length ? 9 : 11, bold: true };
+      c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9E1F2" } };
+    });
+    ws.getRow(1).height = pakaiTeks ? 150 : 30;
+    LEBAR_IDENT.forEach((w, k) => { ws.getColumn(k + 1).width = w; });
+    for (let k = 0; k < teksSoal.length; k++) ws.getColumn(JUDUL_IDENT.length + k + 1).width = pakaiTeks ? 24 : 9;
+    baris.forEach((r, x) => {
+      const i = r.identitas || {};
+      const isi = [x + 1, waktuLokal(r.dikirimPada), String(i.nama || ""), String(i.nip || ""), String(i.norm || ""), tglDMY(i.tglLahir), String(i.perusahaan || ""), labelSumber(r.sumber),
+        ...teksSoal.map((_, k) => ambil(r, k + 1))];
+      isi.forEach((v, k) => {
+        const c = ws.getCell(x + 2, k + 1); c.value = v; c.border = GARIS; c.font = { name: "Calibri", size: 11 };
+        c.alignment = { horizontal: k === 2 || k === 6 ? "left" : "center", vertical: "middle" };
+        if (k >= 1 && k <= 6) c.numFmt = "@";   // teks, supaya NIP berawalan 0 tidak rusak
+      });
+    });
+    ws.views = [{ state: "frozen", xSplit: 4, ySplit: 1 }];
+    ws.autoFilter = { from: "A1", to: KOL(judul.length) + (baris.length + 1) };
+  }
+
+  function sheetKeterangan(wb) {
+    const ws = wb.addWorksheet("Keterangan");
+    ws.getColumn(1).width = 14; ws.getColumn(2).width = 60;
+    const tulis = (r, a, b, tebal) => { [a, b].forEach((v, k) => { const c = ws.getCell(r, k + 1); c.value = v; c.font = { name: "Calibri", size: 11, bold: !!tebal }; }); };
+    tulis(1, "SDS 30", "Nilai jawaban 1 sampai 7: seberapa sering kondisi yang diuraikan menimbulkan stres", true);
+    LABEL_SDS.forEach((t, k) => tulis(k + 2, k + 1, t + " menimbulkan stres"));
+    tulis(10, "SRQ 20", "Jawaban untuk keluhan dalam 30 hari terakhir", true);
+    tulis(11, "Ya", "dialami dalam 30 hari terakhir"); tulis(12, "Tidak", "tidak dialami dalam 30 hari terakhir");
+    tulis(14, "Catatan", "File ini hanya berisi data pengisi dan jawaban, tanpa skor, kategori, maupun kelaikan.");
+  }
+
+  async function unduhRekapJawaban(pakaiTeks) {
+    if (typeof ExcelJS === "undefined") return alert("Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+    const sel = rekap_data(); if (!sel.length) return alert("Belum ada data untuk direkap.");
+    const urut = [...sel].sort((x, y) => kunciPer(x.identitas.perusahaan).localeCompare(kunciPer(y.identitas.perusahaan)) || String(x.identitas.nama).localeCompare(String(y.identitas.nama)));
+    const namaPer = namaPerPilihan("r-per") || "Semua Perusahaan";
+    const wb = new ExcelJS.Workbook();
+    sheetJawaban(wb, "SDS 30", urut, SDS, pakaiTeks, (r, n) => nilaiSDS(r.sds?.[n]));
+    sheetJawaban(wb, "SRQ 20", urut, SRQ, pakaiTeks, (r, n) => teksSRQ(r.srq?.[n]));
+    sheetKeterangan(wb);
+    const buf = await wb.xlsx.writeBuffer();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([buf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    a.download = namaFile("xlsx", tglHariIni(), pakaiTeks ? "Rekap Jawaban Teks Pertanyaan" : "Rekap Jawaban Per Soal", namaPer);
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+  $("unduh-rekap-soal").addEventListener("click", () => unduhRekapJawaban(false));
+  $("unduh-rekap-teks").addEventListener("click", () => unduhRekapJawaban(true));
+
+  // ====== PDF JAWABAN PER ORANG (tanpa interpretasi) ======
+  // Gambar (logo / tanda tangan) diratakan ke latar putih lalu jadi JPEG, supaya aman untuk semua format sumber.
+  function gambarKeJpeg(src) {
+    return new Promise((ok) => {
+      if (!src) return ok(null);
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+        const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0);
+        try { ok({ data: cv.toDataURL("image/jpeg", 0.92), w: cv.width, h: cv.height }); } catch (_) { ok(null); }
+      };
+      img.onerror = () => ok(null);
+      img.src = src;
+    });
+  }
+
+  async function unduhPdfJawaban(id, tombol) {
+    if (!window.jspdf || !window.jspdf.jsPDF) return alert("Library PDF belum termuat. Periksa koneksi internet lalu muat ulang halaman.");
+    const teksAsli = tombol ? tombol.textContent : "";
+    if (tombol) { tombol.disabled = true; tombol.textContent = "Menyiapkan…"; }
+    try {
+      const j = await api("detail", { id });
+      if (!j.ok) return alert(j.pesan);
+      const r = j.data, i = r.identitas || {};
+      if (r.status !== "selesai") return alert("Peserta ini belum mengisi survei.");
+      const doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      const L = 15, R = 195, W = R - L;
+      let y = 12;
+      const elLogo = document.querySelector("header.kp img.logo");
+      const logo = await gambarKeJpeg(elLogo && elLogo.src);
+      if (logo) { const h = 12, w = h * logo.w / logo.h; doc.addImage(logo.data, "JPEG", L, y, w, h); }
+      y += 18;
+      doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+      doc.text("LEMBAR JAWABAN SURVEI DIAGNOSIS STRES (SDS 30) & SRQ-20", 105, y, { align: "center" });
+      y += 7;
+
+      // Identitas (kiri) + tanda tangan (kanan)
+      const ident = [["Nama Lengkap", i.nama], ["NIP", i.nip], ["No. RM", i.norm || "-"], ["Tanggal Lahir", tglIndo(i.tglLahir)],
+        ["Nama Perusahaan", i.perusahaan], ["Waktu Pengisian", waktuLokal(r.dikirimPada)]];
+      const kotakX = 140, kotakW = R - kotakX;
+      doc.autoTable({
+        startY: y, margin: { left: L, right: R - kotakX + 4 }, theme: "plain",
+        styles: { font: "helvetica", fontSize: 10, cellPadding: { top: 1.2, bottom: 1.2, left: 0, right: 1 }, textColor: 0 },
+        columnStyles: { 0: { cellWidth: 34, fontStyle: "bold" }, 1: { cellWidth: 3 } },
+        body: ident.map(([k, v]) => [k, ":", String(v ?? "")])
+      });
+      const yIdent = doc.lastAutoTable.finalY;
+      const kotakH = Math.max(32, yIdent - y);
+      doc.setDrawColor(0); doc.setLineWidth(0.3); doc.rect(kotakX, y, kotakW, kotakH);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+      doc.text("Tanda Tangan Pengisi", kotakX + kotakW / 2, y + 4.5, { align: "center" });
+      const ttd = await gambarKeJpeg(r.tandaTangan);
+      if (ttd) {
+        const maksW = kotakW - 4, maksH = kotakH - 8;
+        let w = maksW, h = w * ttd.h / ttd.w; if (h > maksH) { h = maksH; w = h * ttd.w / ttd.h; }
+        doc.addImage(ttd.data, "JPEG", kotakX + (kotakW - w) / 2, y + 6, w, h);
+      } else {
+        doc.text("(tidak ada)", kotakX + kotakW / 2, y + kotakH / 2 + 2, { align: "center" });
+      }
+      y = Math.max(yIdent, y + kotakH) + 4;
+      doc.setFontSize(9);
+      const pernyataan = r.pernyataan ? "Pengisi menyatakan bahwa kuesioner ini diisi sendiri dengan jujur (dicentang saat mengirim)." : "";
+      if (pernyataan) { doc.text(pernyataan, L, y); y += 6; }
+
+      const gayaTabel = {
+        theme: "grid", margin: { left: L, right: 210 - R, top: 15, bottom: 16 }, rowPageBreak: "avoid",
+        styles: { font: "helvetica", fontSize: 9, cellPadding: 1.5, lineColor: 0, lineWidth: 0.2, textColor: 0, valign: "middle" },
+        headStyles: { fillColor: [230, 230, 230], textColor: 0, fontStyle: "bold", halign: "center" }
+      };
+
+      // SDS 30
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+      doc.text("A. Survei Diagnosis Stres Kerja (SDS 30)", L, y); y += 4.5;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+      const legenda = "Nilai: " + LABEL_SDS.map((t, k) => `${k + 1} = ${t}`).join(", ") + " menimbulkan stres.";
+      const barisLegenda = doc.splitTextToSize(legenda, W);
+      doc.text(barisLegenda, L, y); y += barisLegenda.length * 3.6 + 1;
+      doc.autoTable({ ...gayaTabel, startY: y,
+        head: [["No", "Kondisi yang diuraikan", "Jawaban"]],
+        columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { cellWidth: 38, halign: "center" } },
+        body: SDS.map((t, k) => { const v = nilaiSDS(r.sds?.[k + 1]); return [k + 1, t, v ? `${v} (${LABEL_SDS[v - 1]})` : "-"]; })
+      });
+
+      // SRQ-20: lanjut di bawah SDS, pindah halaman bila sisa ruang tidak cukup
+      y = doc.lastAutoTable.finalY + 8;
+      if (y > 240) { doc.addPage(); y = 15; }
+      doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+      doc.text("B. Self Reporting Questionnaire (SRQ-20)", L, y); y += 4.5;
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
+      doc.text("Keluhan yang dialami dalam 30 hari terakhir. Jawaban: Ya atau Tidak.", L, y); y += 3;
+      doc.autoTable({ ...gayaTabel, startY: y,
+        head: [["No", "Pertanyaan", "Jawaban"]],
+        columnStyles: { 0: { cellWidth: 10, halign: "center" }, 2: { cellWidth: 25, halign: "center" } },
+        body: SRQ.map((t, k) => [k + 1, t, teksSRQ(r.srq?.[k + 1]) || "-"])
+      });
+
+      // Kaki halaman
+      const total = doc.getNumberOfPages(), dicetak = waktuLokal(new Date().toISOString());
+      for (let h = 1; h <= total; h++) {
+        doc.setPage(h); doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(90);
+        doc.text(`${i.nama || ""}  |  NIP ${i.nip || ""}  |  Diunduh ${dicetak}`, L, 289);
+        doc.text(`Halaman ${h} dari ${total}`, R, 289, { align: "right" });
+        doc.text("Survei Diagnosis SDS & SRQ © 2026 PT Persada Medika Utama.", 105, 293, { align: "center" });
+        doc.setTextColor(0);
+      }
+      doc.save(namaFile("pdf", tglHariIni(), "Jawaban SDS SRQ", i.nama, i.nip));
+    } catch (e) {
+      alert("Gagal membuat PDF: " + (e && e.message ? e.message : e));
+    } finally {
+      if (tombol) { tombol.disabled = false; tombol.textContent = teksAsli; }
+    }
+  }
 
   // ====== PENGGUNA (super admin) ======
   async function muatPengguna() {
