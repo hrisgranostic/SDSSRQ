@@ -344,7 +344,7 @@
     <!-- REKAP -->
     <div id="tab-rekap" class="card" hidden>
       <h2>Rekapitulasi</h2>
-      <p class="intro">Formatnya <b>sama persis dengan file Excel SDS-SRQ</b> (3 sheet: Kriteria SDS-SRQ, SDS 30, SRQ 20, lengkap dengan kolom Soal dan rumus), sehingga bisa langsung diunggah ke MCU Processor tanpa diubah.</p>
+      <p class="intro">Formatnya <b>sama persis dengan file Excel SDS-SRQ</b> (3 sheet: Kriteria SDS-SRQ, SDS, SRQ, lengkap dengan kolom Soal dan rumus), sehingga bisa langsung diunggah ke MCU Processor tanpa diubah.</p>
       <div class="field" style="max-width:520px"><label for="r-per">Nama Perusahaan</label><select id="r-per"></select></div>
       <div class="aksi">
         <button type="button" class="btn" id="unduh-rekap">Unduh Rekap (.xlsx)</button>
@@ -462,7 +462,7 @@
         <ul>
           <li>Tab <b>Hasil</b>: daftar yang sudah mengisi. Klik <b>Lihat</b> untuk skor tiap dimensi, kelaikan, tanda tangan, dan semua jawaban.</li>
           <li>Tab <b>Form Kertas</b>: mencetak formulir SDS + SRQ di kertas A4 untuk peserta yang kesulitan mengisi online. Pilih <b>Sudah terisi nama peserta</b> (identitas otomatis dari data bulk import / tambah 1-1, bisa difilter per perusahaan dan hanya yang belum mengisi) atau <b>Kosong</b>. Tiap peserta 3 halaman. Jawaban kertas nanti diketik admin lewat tab Tambah 1-1 / dicatat manual.</li>
-          <li>Tab <b>Rekap</b>: pilih perusahaan (atau semua), lalu <b>Unduh Rekap (.xlsx)</b>. File berformat sama dengan Excel SDS-SRQ acuan (sheet Kriteria SDS-SRQ, SDS 30, SRQ 20) sehingga bisa diunggah langsung ke MCU Processor. Jangan mengubah nama sheet maupun judul kolom. Kelaikan (Fit to Work / Fit with Notice) tidak ada di file ini karena dihitung oleh MCU Processor; lihatnya di tab Hasil atau dashboard perusahaan. <b>Unduh jawaban per soal (.csv)</b> berisi nilai tiap soal.</li>
+          <li>Tab <b>Rekap</b>: pilih perusahaan (atau semua), lalu <b>Unduh Rekap (.xlsx)</b>. File berformat sama dengan Excel SDS-SRQ acuan (sheet Kriteria SDS-SRQ, SDS, SRQ) sehingga bisa diunggah langsung ke MCU Processor. Jangan mengubah nama sheet maupun judul kolom. Kelaikan (Fit to Work / Fit with Notice) tidak ada di file ini karena dihitung oleh MCU Processor; lihatnya di tab Hasil atau dashboard perusahaan. <b>Unduh jawaban per soal (.csv)</b> berisi nilai tiap soal.</li>
           <li><b>Rekap Jawaban (tanpa interpretasi)</b> di tab Rekap ada 2 macam: judul kolom <i>Soal 1, Soal 2, dst</i>, atau judul kolom berupa <i>teks pertanyaan</i> SDS dan SRQ. Isinya data pengisi + jawaban saja (SDS nilai 1 sampai 7, SRQ Ya/Tidak), tanpa skor dan kelaikan.</li>
           <li><b>PDF jawaban per orang</b>: tombol <b>PDF</b> di tab Hasil, di daftar Sudah mengisi pada dashboard perusahaan, atau <b>Unduh PDF jawaban</b> di jendela Lihat. Untuk <b>massal</b>: tab Rekap bagian <b>PDF jawaban massal</b>, centang satu atau beberapa perusahaan, lalu pilih ZIP (1 PDF per orang) atau 1 PDF gabungan. Tombol <b>PDF jawaban massal</b> di dashboard perusahaan langsung membawa ke sana. Isinya data pengisi, tanda tangan, dan semua jawaban SDS + SRQ, <b>tanpa interpretasi</b> (tanpa skor, kategori, kelaikan).</li>
           <li><b>Aturan penilaian</b>: skor dimensi SDS 5 sampai 9 = Stres Ringan, 10 sampai 24 = Sedang, 25 ke atas = Berat. Jika ada satu dimensi yang tidak Ringan, kelaikan SDS = <i>Fit with Notice</i>. SRQ dengan 6 jawaban Ya atau lebih = terindikasi gangguan mental emosional = <i>Fit with Notice</i>. Selain itu <i>Fit to Work</i>.</li>
@@ -1413,7 +1413,7 @@
   });
 
   // ====== REKAP FORMAT UNIPACK ======
-  // Sama persis dengan file Excel SDS-SRQ (3 sheet: Kriteria, SDS 30, SRQ 20) supaya bisa langsung diunggah ke MCU Processor.
+  // Sama persis dengan file Excel SDS-SRQ (3 sheet: Kriteria, SDS, SRQ) supaya bisa langsung diunggah ke MCU Processor.
   const NAMA_KRIT = "Kriteria SDS-SRQ";
   const KOL = (n) => { let s = ""; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
   const tglUnipack = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[1]}-${m[2]}-${m[3]} 00:00:00` : ""; };
@@ -1430,9 +1430,9 @@
     const set = (ref, v, f) => { const c = ws.getCell(ref); c.value = v; c.font = f; return c; };
     const B14 = { name: "Calibri", size: 14, bold: true }, B12 = { name: "Calibri", size: 12, bold: true }, N10 = { name: "Calibri", size: 10 }, N12 = { name: "Calibri", size: 12 };
     const isiHead = (baris, teks) => teks.forEach((t, i) => { const c = set(KOL(i + 1) + baris, t, B12); c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD9E1F2" } }; });
-    set("A1", "KRITERIA PENILAIAN SDS 30 & SRQ 20", B14); ws.getRow(1).height = 15.75;
+    set("A1", "KRITERIA PENILAIAN SDS & SRQ", B14); ws.getRow(1).height = 15.75;
     set("A2", namaPer, B12);
-    set("A4", "A. DIMENSI SDS 30 (skor tiap item 1-7)", B12);
+    set("A4", "A. DIMENSI SDS (skor tiap item 1-7)", B12);
     isiHead(5, ["No", "Dimensi", "Nomor Soal", "Kolom di Sheet SDS", "Kolom Hasil / Narasi"]);
     DIMENSI.forEach((d, i) => {
       const r = 6 + i;
@@ -1442,7 +1442,7 @@
     set("A13", "B. KATEGORI SKOR SDS (per dimensi)", B12);
     isiHead(14, ["Batas Bawah", "Batas Atas", "Narasi / Kategori"]);
     KRITERIA_SDS.forEach((k, i) => { const r = 15 + i; set("A" + r, k.bawah, { name: "Calibri", size: 12, color: { argb: "FF0000FF" } }); set("B" + r, k.atas, { name: "Calibri", size: 12, color: { argb: "FF0000FF" } }); set("C" + r, k.kategori, N10); });
-    set("A19", "C. KATEGORI TOTAL SKOR SRQ 20", B12);
+    set("A19", "C. KATEGORI TOTAL SKOR SRQ", B12);
     isiHead(20, ["Batas Bawah", "Batas Atas", "Kesimpulan"]);
     KRITERIA_SRQ.forEach((k, i) => { const r = 21 + i; set("A" + r, k.bawah, { name: "Calibri", size: 12, color: { argb: "FF0000FF" } }); set("B" + r, k.atas, { name: "Calibri", size: 12, color: { argb: "FF0000FF" } }); set("C" + r, k.kesimpulan, N10); });
     set("A24", 'Catatan: Total Skor SRQ = jumlah jawaban "Ya" (nilai 1) dari soal 1-20.', N12);
@@ -1452,7 +1452,7 @@
   function isiSel(c, v, opsi = {}) { c.value = v; c.font = { name: "Calibri", size: 11 }; c.alignment = { horizontal: "center", vertical: opsi.tengah ? "middle" : "bottom" }; c.border = GARIS; if (opsi.teks) c.numFmt = "@"; }
 
   function buatSheetSDS(wb, nama, baris) {
-    const ws = wb.addWorksheet(namaSheet("SDS 30 - ", nama));
+    const ws = wb.addWorksheet(namaSheet("SDS - ", nama));
     const judul = ["NO", "EMPLOYEE ID", "NAME", "DEPARTEMENT", "DOB", ...SDS.map((_, i) => "Soal " + (i + 1))];
     DIMENSI.forEach((_, i) => judul.push(JUDUL_DIM[i], "Narasi\n" + JUDUL_DIM[i]));
     judul.push("TOTAL SKOR SDS");
@@ -1484,7 +1484,7 @@
   }
 
   function buatSheetSRQ(wb, nama, baris) {
-    const ws = wb.addWorksheet(namaSheet("SRQ 20 - ", nama));
+    const ws = wb.addWorksheet(namaSheet("SRQ - ", nama));
     const judul = ["NO", "VSI ID", "NAME", "DEPARTEMENT", "DOB", ...SRQ.map((_, i) => "Soal " + (i + 1)), "Total Skor", "Kesimpulan"];
     judul.forEach((t, i) => judulSel(ws.getCell(1, i + 1), t, i >= 5 && i < 25 ? 10 : 11));
     ws.getRow(1).height = 39;
