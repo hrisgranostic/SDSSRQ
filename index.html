@@ -164,11 +164,11 @@
       <ol>
         <li>Pilih <b>Masuk dengan NIP dan password</b>.</li>
         <li>Isi NIP dan password dari panitia (bisa tanggal lahir format <b>DDMMYYYY</b>, misalnya lahir 5 Mei 1990 menjadi <b>05051990</b>, atau kode acak 8 karakter). Huruf besar/kecil tidak berpengaruh.</li>
-        <li>Identitas terisi otomatis dan tidak bisa diubah. Jika ada yang salah, hubungi admin.</li>
+        <li>Identitas terisi otomatis dan tidak bisa diubah. Jika ada yang salah, hubungi admin. Kolom <b>Dept. / Bagian</b> tetap diisi sendiri (departemen, jabatan, atau posisi Anda).</li>
       </ol>
       <h3>Jika mengisi mandiri</h3>
       <ol>
-        <li>Pilih <b>Pengisian Mandiri</b>, lalu isi nama, NIP/NIK, tanggal lahir, dan perusahaan dengan benar.</li>
+        <li>Pilih <b>Pengisian Mandiri</b>, lalu isi nama, NIP/NIK, tanggal lahir, perusahaan, dan Dept. / Bagian dengan benar.</li>
         <li>NIP yang sama tidak bisa dipakai dua kali. Jika ditolak, kemungkinan Anda sudah pernah mengisi atau sudah didaftarkan admin.</li>
       </ol>
       <h3>Mengisi soal</h3>
@@ -214,6 +214,7 @@
         <div class="field"><label for="nip">NIP / NIK</label><input type="text" id="nip" autocomplete="off"></div>
         <div class="field"><label for="tgl">Tanggal Lahir</label><input type="date" id="tgl"></div>
         <div class="field"><label for="perusahaan">Nama Perusahaan</label><input type="text" id="perusahaan" autocomplete="off"></div>
+        <div class="field"><label for="dept">Dept. / Bagian</label><input type="text" id="dept" autocomplete="off" maxlength="100" placeholder="Departemen / jabatan / posisi Anda"></div>
         <div class="field"><label for="tglIsi">Tanggal Pengisian</label><input type="date" id="tglIsi" readonly></div>
       </section>
 
@@ -390,7 +391,7 @@
     try {
       const k = KUNCI_DRAF(); if (!k) return;
       const fd = new FormData($("form")), d = { sds: {}, srq: {}, pernyataan: $("pernyataan").checked, ttd: adaTTD ? cv.toDataURL("image/png") : null,
-        identitas: { nama: $("nama").value, nip: $("nip").value, tgl: $("tgl").value, perusahaan: $("perusahaan").value } };
+        identitas: { nama: $("nama").value, nip: $("nip").value, tgl: $("tgl").value, perusahaan: $("perusahaan").value, dept: $("dept").value } };
       SDS.forEach((_, i) => { const v = fd.get("sds" + (i + 1)); if (v) d.sds[i + 1] = v; });
       SRQ.forEach((_, i) => { const v = fd.get("srq" + (i + 1)); if (v) d.srq[i + 1] = v; });
       localStorage.setItem(k, JSON.stringify(d));
@@ -416,6 +417,7 @@
       if (konteks.metode === "mandiri" && d.identitas) {
         $("nama").value = d.identitas.nama || ""; $("tgl").value = d.identitas.tgl || ""; $("perusahaan").value = d.identitas.perusahaan || "";
       }
+      if (d.identitas && d.identitas.dept) $("dept").value = d.identitas.dept;
       if (d.ttd) { const img = new Image(); img.onload = () => { kosongTTD(); cx.drawImage(img, 0, 0, cv.width, cv.height); adaTTD = true; }; img.src = d.ttd; }
       return true;
     } catch (_) { return false; }
@@ -432,7 +434,7 @@
     $("kartu-pernyataan").classList.remove("salah"); $("pesan").hidden = true; $("hasil").hidden = true; $("form").hidden = false; $("btn-kirim").disabled = false;
     const terkunci = ctx.metode === "terdaftar";
     $("nama").value = ident.nama || ""; $("nip").value = ident.nip || "";
-    $("tgl").value = ident.tglLahir || ""; $("perusahaan").value = ident.perusahaan || "";
+    $("tgl").value = ident.tglLahir || ""; $("perusahaan").value = ident.perusahaan || ""; $("dept").value = ident.dept || "";
     ["nama", "nip", "tgl", "perusahaan"].forEach(f => { $(f).readOnly = terkunci; });
     $("tglIsi").value = new Date().toISOString().slice(0, 10);
     tampil("layar-pengisi");
@@ -465,10 +467,10 @@
     e.preventDefault();
     if (!konteks) return;
     document.querySelectorAll("tr.salah").forEach(tr => tr.classList.remove("salah"));
-    const identitas = { nama: $("nama").value.trim(), nip: $("nip").value.trim(), tglLahir: $("tgl").value, perusahaan: $("perusahaan").value.trim() };
+    const identitas = { nama: $("nama").value.trim(), nip: $("nip").value.trim(), tglLahir: $("tgl").value, perusahaan: $("perusahaan").value.trim(), dept: $("dept").value.trim() };
     const kurang = [];
     if (!identitas.nama) kurang.push("Nama Lengkap"); if (!identitas.nip) kurang.push("NIP"); if (!identitas.tglLahir) kurang.push("Tanggal Lahir");
-    if (!identitas.perusahaan) kurang.push("Nama Perusahaan"); if (!adaTTD) kurang.push("Tanda tangan");
+    if (!identitas.perusahaan) kurang.push("Nama Perusahaan"); if (!identitas.dept) kurang.push("Dept. / Bagian"); if (!adaTTD) kurang.push("Tanda tangan");
     const setuju = $("pernyataan").checked; if (!setuju) kurang.push("Pernyataan (centang kotak di bagian akhir)");
     $("kartu-pernyataan").classList.toggle("salah", !setuju);
     const fd = new FormData($("form")), sds = {}, srq = {}; let pertama = null;
