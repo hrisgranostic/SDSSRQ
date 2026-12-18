@@ -351,7 +351,7 @@
         <button type="button" class="btn sekunder" id="unduh-csv">Unduh jawaban per soal (.csv)</button>
       </div>
       <h3 style="margin-top:18px">Rekap jawaban (tanpa interpretasi)</h3>
-      <p class="intro">Berisi data pengisi dan jawaban tiap soal saja, tanpa skor, kategori, maupun kelaikan. Satu file berisi sheet <b>SDS 30</b>, <b>SRQ 20</b>, dan <b>Keterangan</b> (arti nilai jawaban).</p>
+      <p class="intro">Berisi data pengisi dan jawaban tiap soal saja, tanpa skor, kategori, maupun kelaikan. Satu file berisi sheet <b>SDS</b>, <b>SRQ</b>, dan <b>Keterangan</b> (arti nilai jawaban).</p>
       <div class="aksi">
         <button type="button" class="btn sekunder" id="unduh-rekap-soal">Rekap Jawaban, judul Soal 1, Soal 2, dst (.xlsx)</button>
         <button type="button" class="btn sekunder" id="unduh-rekap-teks">Rekap Jawaban, judul teks pertanyaan (.xlsx)</button>
@@ -377,7 +377,7 @@
     <!-- PANDUAN -->
     <div id="tab-kertas" class="card" hidden>
       <h2>Form Kertas (cadangan peserta yang kesulitan isi online)</h2>
-      <p class="intro">Mencetak formulir SDS 30 + SRQ 20 di kertas A4. Tiap peserta mendapat 3 halaman (SDS 2 halaman, SRQ 1 halaman). Pada kotak cetak, pilih <b>Simpan sebagai PDF</b> bila ingin disimpan dulu.</p>
+      <p class="intro">Mencetak formulir SDS + SRQ di kertas A4. Tiap peserta mendapat 3 halaman (SDS 2 halaman, SRQ 1 halaman). Pada kotak cetak, pilih <b>Simpan sebagai PDF</b> bila ingin disimpan dulu.</p>
       <div class="kertas-opsi">
         <label class="pil"><input type="radio" name="k-mode" value="nama" checked><span>Sudah terisi nama peserta<small>Nama lengkap, NIP, tanggal lahir (beserta usia), dan nama perusahaan otomatis dari data peserta (bulk import atau tambah 1-1). Peserta tinggal mencentang jawaban dan tanda tangan.</small></span></label>
         <label class="pil"><input type="radio" name="k-mode" value="kosong"><span>Kosong (diisi tangan)<small>Identitas ditulis sendiri oleh peserta.</small></span></label>
@@ -461,10 +461,10 @@
       <details class="panduan"><summary>7. Hasil dan Rekap</summary>
         <ul>
           <li>Tab <b>Hasil</b>: daftar yang sudah mengisi. Klik <b>Lihat</b> untuk skor tiap dimensi, kelaikan, tanda tangan, dan semua jawaban.</li>
-          <li>Tab <b>Form Kertas</b>: mencetak formulir SDS 30 + SRQ 20 di kertas A4 untuk peserta yang kesulitan mengisi online. Pilih <b>Sudah terisi nama peserta</b> (identitas otomatis dari data bulk import / tambah 1-1, bisa difilter per perusahaan dan hanya yang belum mengisi) atau <b>Kosong</b>. Tiap peserta 3 halaman. Jawaban kertas nanti diketik admin lewat tab Tambah 1-1 / dicatat manual.</li>
+          <li>Tab <b>Form Kertas</b>: mencetak formulir SDS + SRQ di kertas A4 untuk peserta yang kesulitan mengisi online. Pilih <b>Sudah terisi nama peserta</b> (identitas otomatis dari data bulk import / tambah 1-1, bisa difilter per perusahaan dan hanya yang belum mengisi) atau <b>Kosong</b>. Tiap peserta 3 halaman. Jawaban kertas nanti diketik admin lewat tab Tambah 1-1 / dicatat manual.</li>
           <li>Tab <b>Rekap</b>: pilih perusahaan (atau semua), lalu <b>Unduh Rekap (.xlsx)</b>. File berformat sama dengan Excel SDS-SRQ acuan (sheet Kriteria SDS-SRQ, SDS 30, SRQ 20) sehingga bisa diunggah langsung ke MCU Processor. Jangan mengubah nama sheet maupun judul kolom. Kelaikan (Fit to Work / Fit with Notice) tidak ada di file ini karena dihitung oleh MCU Processor; lihatnya di tab Hasil atau dashboard perusahaan. <b>Unduh jawaban per soal (.csv)</b> berisi nilai tiap soal.</li>
           <li><b>Rekap Jawaban (tanpa interpretasi)</b> di tab Rekap ada 2 macam: judul kolom <i>Soal 1, Soal 2, dst</i>, atau judul kolom berupa <i>teks pertanyaan</i> SDS dan SRQ. Isinya data pengisi + jawaban saja (SDS nilai 1 sampai 7, SRQ Ya/Tidak), tanpa skor dan kelaikan.</li>
-          <li><b>PDF jawaban per orang</b>: tombol <b>PDF</b> di tab Hasil, di daftar Sudah mengisi pada dashboard perusahaan, atau <b>Unduh PDF jawaban</b> di jendela Lihat. Untuk <b>massal</b>: tab Rekap bagian <b>PDF jawaban massal</b>, centang satu atau beberapa perusahaan, lalu pilih ZIP (1 PDF per orang) atau 1 PDF gabungan. Tombol <b>PDF jawaban massal</b> di dashboard perusahaan langsung membawa ke sana. Isinya data pengisi, tanda tangan, dan semua jawaban SDS 30 + SRQ-20, <b>tanpa interpretasi</b> (tanpa skor, kategori, kelaikan).</li>
+          <li><b>PDF jawaban per orang</b>: tombol <b>PDF</b> di tab Hasil, di daftar Sudah mengisi pada dashboard perusahaan, atau <b>Unduh PDF jawaban</b> di jendela Lihat. Untuk <b>massal</b>: tab Rekap bagian <b>PDF jawaban massal</b>, centang satu atau beberapa perusahaan, lalu pilih ZIP (1 PDF per orang) atau 1 PDF gabungan. Tombol <b>PDF jawaban massal</b> di dashboard perusahaan langsung membawa ke sana. Isinya data pengisi, tanda tangan, dan semua jawaban SDS + SRQ, <b>tanpa interpretasi</b> (tanpa skor, kategori, kelaikan).</li>
           <li><b>Aturan penilaian</b>: skor dimensi SDS 5 sampai 9 = Stres Ringan, 10 sampai 24 = Sedang, 25 ke atas = Berat. Jika ada satu dimensi yang tidak Ringan, kelaikan SDS = <i>Fit with Notice</i>. SRQ dengan 6 jawaban Ya atau lebih = terindikasi gangguan mental emosional = <i>Fit with Notice</i>. Selain itu <i>Fit to Work</i>.</li>
         </ul></details>
 
@@ -899,13 +899,13 @@
         <div>Tanggal Lahir</div><div>${esc(tglIndo(i.tglLahir))}</div><div>Nama Perusahaan</div><div>${esc(i.perusahaan)}</div>
         <div>Dept. / Bagian</div><div>${esc(i.dept || "-")}</div>
         <div>Pernyataan pengisi</div><div>${r.pernyataan ? "Menyatakan mengisi sendiri dengan jujur (dicentang saat mengirim)" : "-"}</div>
-        <div>SRQ-20</div><div>${n.srqJumlahY} Ya → ${esc(n.srqKesimpulan)} → <b>${n.kelaikanSRQ}</b></div>
-        <div>SDS 30</div><div>Total ${n.totalSDS} → <b>${n.kelaikanSDS}</b></div></div>
-      <h3>Dimensi SDS 30</h3><div class="table-wrap"><table><thead><tr><th>Dimensi</th><th>Skor</th><th>Kategori</th><th>Kelaikan</th></tr></thead><tbody>
+        <div>SRQ</div><div>${n.srqJumlahY} Ya → ${esc(n.srqKesimpulan)} → <b>${n.kelaikanSRQ}</b></div>
+        <div>SDS</div><div>Total ${n.totalSDS} → <b>${n.kelaikanSDS}</b></div></div>
+      <h3>Dimensi SDS</h3><div class="table-wrap"><table><thead><tr><th>Dimensi</th><th>Skor</th><th>Kategori</th><th>Kelaikan</th></tr></thead><tbody>
         ${n.dimensi.map(d => `<tr><td>${esc(d.nama)}</td><td class="c">${esc(d.skor)}</td><td>${esc(d.kategori)}</td><td>${esc(d.kelaikan)}</td></tr>`).join("")}</tbody></table></div>
       <h3>Tanda tangan</h3>${r.tandaTangan ? `<img class="ttd-img" src="${esc(r.tandaTangan)}" alt="Tanda tangan">` : "<p class='intro'>Tidak ada.</p>"}
-      <h3>Jawaban SDS 30</h3><div class="table-wrap"><table><thead><tr><th>No</th><th>Kondisi</th><th>Nilai</th></tr></thead><tbody>${sdsRows}</tbody></table></div>
-      <h3>Jawaban SRQ-20</h3><div class="table-wrap"><table><thead><tr><th>No</th><th>Pertanyaan</th><th>Y/T</th></tr></thead><tbody>${srqRows}</tbody></table></div>`);
+      <h3>Jawaban SDS</h3><div class="table-wrap"><table><thead><tr><th>No</th><th>Kondisi</th><th>Nilai</th></tr></thead><tbody>${sdsRows}</tbody></table></div>
+      <h3>Jawaban SRQ</h3><div class="table-wrap"><table><thead><tr><th>No</th><th>Pertanyaan</th><th>Y/T</th></tr></thead><tbody>${srqRows}</tbody></table></div>`);
   }
 
   function formEdit(r) {
@@ -974,8 +974,8 @@
     const selesai = semua.filter(r => r.status === "selesai");
     const nil = selesai.map(r => ({ r, n: hitungPenilaian(r) }));
     const hit = (f) => nil.filter(x => f(x.n)).length;
-    $("per-kelaikan").innerHTML = `<tr><th style="text-align:left">SDS 30</th><td>${badge("Fit to Work", "b-ok")} ${hit(n => n.kelaikanSDS === "Fit to Work")}</td><td>${badge("Fit with Notice", "b-warn")} ${hit(n => n.kelaikanSDS === "Fit with Notice")}</td></tr>
-      <tr><th style="text-align:left">SRQ-20</th><td>${badge("Fit to Work", "b-ok")} ${hit(n => n.kelaikanSRQ === "Fit to Work")}</td><td>${badge("Fit with Notice", "b-warn")} ${hit(n => n.kelaikanSRQ === "Fit with Notice")}</td></tr>`;
+    $("per-kelaikan").innerHTML = `<tr><th style="text-align:left">SDS</th><td>${badge("Fit to Work", "b-ok")} ${hit(n => n.kelaikanSDS === "Fit to Work")}</td><td>${badge("Fit with Notice", "b-warn")} ${hit(n => n.kelaikanSDS === "Fit with Notice")}</td></tr>
+      <tr><th style="text-align:left">SRQ</th><td>${badge("Fit to Work", "b-ok")} ${hit(n => n.kelaikanSRQ === "Fit to Work")}</td><td>${badge("Fit with Notice", "b-warn")} ${hit(n => n.kelaikanSRQ === "Fit with Notice")}</td></tr>`;
     $("per-dimensi").innerHTML = DIMENSI.map((d, i) => { const c = (kat) => nil.filter(x => x.n.dimensi[i].kategori === kat).length;
       return `<tr><td>${esc(d.nama)}</td><td class="c">${c("Stres Ringan")}</td><td class="c">${c("Stres Sedang")}</td><td class="c">${c("Stres Berat")}</td></tr>`; }).join("");
     const urutAktivitas = [...nil].sort((a, b) => String(b.r.dikirimPada).localeCompare(String(a.r.dikirimPada)));
@@ -1170,7 +1170,7 @@
     const kotak = () => `<td class="nil"></td>`.repeat(7);
     const kepalaTabel = `<tr><th rowspan="2" style="width:9mm">No</th><th rowspan="2">Kondisi yang diuraikan</th><th colspan="7">Nilai (beri tanda centang pada kolom yang telah disediakan)</th></tr><tr>${[1,2,3,4,5,6,7].map(n => `<th>${n}</th>`).join("")}</tr>`;
     const baris = (dari, sampai) => SDS.slice(dari, sampai).map((t, k) => `<tr><td class="no">${dari + k + 1}</td><td>${esc(t)}</td>${kotak()}</tr>`).join("");
-    const hal1 = `<section class="hal">${sudut}${kepala("Survei Diagnosis Stress Kerja – 30 (SDS 30)")}
+    const hal1 = `<section class="hal">${sudut}${kepala("Survei Diagnosis Stress Kerja (SDS)")}
       <p>Kuesioner ini dirancang untuk mengetahui sejauh mana berbagai kondisi pekerjaan menjadi sumber stress seseorang dalam lingkungan pekerjaannya.</p>
       <p>Karyawan diminta memilih seberapa sering kondisi tersebut menimbulkan stress sesuai dengan nomor pada keterangan di bawah ini.</p>
       <p>Karyawan akan memilih:</p>
@@ -1178,7 +1178,7 @@
       <table class="tb sds">${kepalaTabel}${baris(0, 9)}</table>${kaki(1)}</section>`;
     const hal2 = `<section class="hal">${sudut}<div class="kp"><img class="g" src="${logo}" alt=""><img class="k" src="${logoK}" alt=""></div>
       <table class="tb sds p2">${kepalaTabel}${baris(9, 30)}</table>${kaki(2)}</section>`;
-    const hal3 = `<section class="hal">${sudut}${kepala("Formulir Self Reporting Questionnaire-20 (SRQ-20)")}
+    const hal3 = `<section class="hal">${sudut}${kepala("Formulir Self Reporting Questionnaire (SRQ)")}
       <p><b>Petunjuk:</b> Bacalah petunjuk ini seluruhnya sebelum mulai mengisi.</p>
       <p>Pertanyaan berikut berhubungan dengan masalah yang mungkin mengganggu Anda selama <b>30 hari terakhir</b>. Apabila Anda menganggap pertanyaan itu <b>Anda alami dalam 30 hari terakhir</b>, berilah <b>tanda silang (X)</b> pada kolom <b>Y (berarti Ya)</b>. Sebaliknya, apabila Anda menganggap pertanyaan itu <b>tidak Anda alami dalam 30 hari terakhir</b>, berilah <b>tanda silang (X)</b> pada kolom <b>T (Tidak)</b>. Jika Anda tidak yakin tentang jawabannya, berilah jawaban yang paling sesuai di antara Y dan T.</p>
       <table class="tb srq"><tr><th style="width:9mm">NO</th><th>Pertanyaan</th><th style="width:17mm">Y</th><th style="width:17mm">T</th></tr>
@@ -1360,8 +1360,8 @@
         <p class="kecil-teks">Halaman terbaca: ${hal.join(", ") || "-"} dari 3 · File: ${g.files.map(esc).join(", ")}</p>
         ${peringatan.length ? `<div class="pesan err">${peringatan.map(esc).join("<br>")}</div>` : ""}
         <div class="dua-kolom">
-          <div><h4>SDS 30</h4><div class="table-wrap"><table><tbody>${tblSds}</tbody></table></div></div>
-          <div><h4>SRQ 20</h4><div class="table-wrap"><table><tbody>${tblSrq}</tbody></table></div>
+          <div><h4>SDS</h4><div class="table-wrap"><table><tbody>${tblSds}</tbody></table></div></div>
+          <div><h4>SRQ</h4><div class="table-wrap"><table><tbody>${tblSrq}</tbody></table></div>
             ${g.ttd ? `<p class="kecil-teks">Tanda tangan hasil scan:</p><img src="${g.ttd}" alt="Tanda tangan" style="max-width:260px;border:1px solid #ccc;background:#fff">` : ""}</div>
         </div>
         <div class="aksi"><button type="button" class="btn" data-aksi="scan-simpan" data-id="${esc(id)}" ${bisa ? "" : "disabled"}>Simpan ke data peserta</button>
@@ -1572,9 +1572,9 @@
     const ws = wb.addWorksheet("Keterangan");
     ws.getColumn(1).width = 14; ws.getColumn(2).width = 60;
     const tulis = (r, a, b, tebal) => { [a, b].forEach((v, k) => { const c = ws.getCell(r, k + 1); c.value = v; c.font = { name: "Calibri", size: 11, bold: !!tebal }; }); };
-    tulis(1, "SDS 30", "Nilai jawaban 1 sampai 7: seberapa sering kondisi yang diuraikan menimbulkan stres", true);
+    tulis(1, "SDS", "Nilai jawaban 1 sampai 7: seberapa sering kondisi yang diuraikan menimbulkan stres", true);
     LABEL_SDS.forEach((t, k) => tulis(k + 2, k + 1, t + " menimbulkan stres"));
-    tulis(10, "SRQ 20", "Jawaban untuk keluhan dalam 30 hari terakhir", true);
+    tulis(10, "SRQ", "Jawaban untuk keluhan dalam 30 hari terakhir", true);
     tulis(11, "Ya", "dialami dalam 30 hari terakhir"); tulis(12, "Tidak", "tidak dialami dalam 30 hari terakhir");
     tulis(14, "Catatan", "File ini hanya berisi data pengisi dan jawaban, tanpa skor, kategori, maupun kelaikan.");
   }
@@ -1585,8 +1585,8 @@
     const urut = [...sel].sort((x, y) => kunciPer(x.identitas.perusahaan).localeCompare(kunciPer(y.identitas.perusahaan)) || String(x.identitas.nama).localeCompare(String(y.identitas.nama)));
     const namaPer = namaPerPilihan("r-per") || "Semua Perusahaan";
     const wb = new ExcelJS.Workbook();
-    sheetJawaban(wb, "SDS 30", urut, SDS, pakaiTeks, (r, n) => nilaiSDS(r.sds?.[n]));
-    sheetJawaban(wb, "SRQ 20", urut, SRQ, pakaiTeks, (r, n) => teksSRQ(r.srq?.[n]));
+    sheetJawaban(wb, "SDS", urut, SDS, pakaiTeks, (r, n) => nilaiSDS(r.sds?.[n]));
+    sheetJawaban(wb, "SRQ", urut, SRQ, pakaiTeks, (r, n) => teksSRQ(r.srq?.[n]));
     sheetKeterangan(wb);
     const buf = await wb.xlsx.writeBuffer();
     const a = document.createElement("a");
@@ -1621,12 +1621,12 @@
     if (logo) { const h = 12, w = h * logo.w / logo.h; doc.addImage(logo.data, "JPEG", L, y, w, h); }
     y += 18;
     doc.setFont("helvetica", "bold"); doc.setFontSize(13);
-    doc.text("LEMBAR JAWABAN SURVEI DIAGNOSIS STRES (SDS 30) & SRQ-20", 105, y, { align: "center" });
+    doc.text("LEMBAR JAWABAN SURVEI SDS & SRQ", 105, y, { align: "center" });
     y += 7;
 
     // Identitas (kiri) + tanda tangan (kanan)
-    const ident = [["Nama Lengkap", i.nama], ["NIP", i.nip], ["No. RM", i.norm || "-"], ["Tanggal Lahir", tglIndo(i.tglLahir)],
-      ["Nama Perusahaan", i.perusahaan], ["Dept. / Bagian", i.dept || "-"], ["Waktu Pengisian", waktuLokal(r.dikirimPada)]];
+    const ident = [["Nama Lengkap", i.nama], ["NIP", i.nip], ["Dept. / Bagian", i.dept || "-"], ["Tanggal Lahir", tglIndo(i.tglLahir)],
+      ["Nama Perusahaan", i.perusahaan], ["Waktu Pengisian", waktuLokal(r.dikirimPada)]];
     const kotakX = 140, kotakW = R - kotakX;
     doc.autoTable({
       startY: y, margin: { left: L, right: R - kotakX + 4 }, theme: "plain",
@@ -1657,9 +1657,9 @@
       headStyles: { fillColor: [230, 230, 230], textColor: 0, fontStyle: "bold", halign: "center" }
     };
 
-    // SDS 30
+    // SDS
     doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-    doc.text("A. Survei Diagnosis Stres Kerja (SDS 30)", L, y); y += 4.5;
+    doc.text("A. Survei Diagnosis Stres Kerja (SDS)", L, y); y += 4.5;
     doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
     const legenda = doc.splitTextToSize("Nilai: " + LABEL_SDS.map((t, k) => `${k + 1} = ${t}`).join(", ") + " menimbulkan stres.", W);
     doc.text(legenda, L, y); y += legenda.length * 3.6 + 1;
@@ -1669,11 +1669,11 @@
       body: SDS.map((t, k) => { const v = nilaiSDS(r.sds?.[k + 1]); return [k + 1, t, v ? `${v} (${LABEL_SDS[v - 1]})` : "-"]; })
     });
 
-    // SRQ-20: lanjut di bawah SDS, pindah halaman bila sisa ruang tidak cukup
+    // SRQ: lanjut di bawah SDS, pindah halaman bila sisa ruang tidak cukup
     y = doc.lastAutoTable.finalY + 8;
     if (y > 240) { doc.addPage(); y = 15; }
     doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-    doc.text("B. Self Reporting Questionnaire (SRQ-20)", L, y); y += 4.5;
+    doc.text("B. Self Reporting Questionnaire (SRQ)", L, y); y += 4.5;
     doc.setFont("helvetica", "normal"); doc.setFontSize(8.5);
     doc.text("Keluhan yang dialami dalam 30 hari terakhir. Jawaban: Ya atau Tidak.", L, y); y += 3;
     doc.autoTable({ ...gayaTabel, startY: y,
