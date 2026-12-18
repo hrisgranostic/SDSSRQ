@@ -281,14 +281,14 @@
         <div class="filter">
           <select id="f-per"></select>
           <select id="f-status"><option value="">Semua status</option><option value="belum">Belum mengisi</option><option value="sudah">Sudah mengisi</option></select>
-          <select id="f-sumber"><option value="">Semua sumber</option><option value="bulk">Bulk</option><option value="tambahan">Tambahan</option><option value="mandiri">Mandiri</option></select>
+          <select id="f-sumber"><option value="">Semua jenis peserta</option><option value="terdaftar">Terdaftar</option><option value="mandiri">Mandiri</option></select>
           <input type="search" id="f-cari" placeholder="Cari nama / NIP">
         </div>
         <button type="button" class="btn sekunder" id="unduh-peserta">Unduh daftar + password (.xlsx)</button>
       </div>
       <p class="intro" id="info-peserta"></p>
       <div class="table-wrap"><table>
-        <thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Tgl Lahir</th><th>Perusahaan</th><th>Sumber</th><th>Password</th><th>Status</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Tgl Lahir</th><th>Perusahaan</th><th>Jenis Peserta</th><th>Password</th><th>Status</th><th>Aksi</th></tr></thead>
         <tbody id="tabel-peserta"></tbody>
       </table></div>
       <div class="halaman" id="hal-peserta"></div>
@@ -301,7 +301,7 @@
       </div>
       <p class="intro" id="info-hasil"></p>
       <div class="table-wrap"><table>
-        <thead><tr><th>No</th><th>Tanggal</th><th>Nama</th><th>NIP</th><th>Perusahaan</th><th>Sumber</th><th>SRQ (Ya)</th><th>Kelaikan SRQ</th><th>SDS total</th><th>Kelaikan SDS</th><th>Aksi</th></tr></thead>
+        <thead><tr><th>No</th><th>Tanggal</th><th>Nama</th><th>NIP</th><th>Perusahaan</th><th>Jenis Peserta</th><th>SRQ (Ya)</th><th>Kelaikan SRQ</th><th>SDS total</th><th>Kelaikan SDS</th><th>Aksi</th></tr></thead>
         <tbody id="tabel-hasil"></tbody>
       </table></div>
       <div class="halaman" id="hal-hasil"></div>
@@ -445,6 +445,7 @@
         <ul>
           <li><b>Klik nama perusahaan</b> untuk membuka dashboard khusus perusahaan itu: progres, siapa yang sudah dan belum mengisi, ringkasan kelaikan, aktivitas terbaru, tombol + Peserta, dan unduhan rekap perusahaan tersebut.</li>
           <li><b>Bulk</b> = hasil import. <b>Tambahan</b> = ditambah admin sesudahnya. <b>Terdaftar</b> = Bulk + Tambahan.</li>
+          <li><b>Jenis Peserta</b> (di tabel, rekap, dan PDF): <i>Terdaftar</i> = didaftarkan admin (Bulk atau Tambahan), <i>Mandiri</i> = mengisi sendiri tanpa didaftarkan.</li>
           <li>Tabel <b>Mengisi bebas</b> berisi peserta yang mengisi mandiri tanpa didaftarkan, dikelompokkan menurut perusahaan yang mereka ketik.</li>
           <li>Tombol <b>Belum mengisi (.xlsx)</b> mengunduh daftar peserta yang belum mengisi beserta passwordnya.</li>
           <li>Angka tidak berubah otomatis. Klik <b>Muat ulang data</b> untuk memperbarui.</li>
@@ -455,7 +456,7 @@
           <li><b>Edit identitas</b>: ubah nama, NIP, No RM, tanggal lahir, perusahaan, Dept. / Bagian. Jawaban dan tanda tangan tidak tersentuh. Password lama tetap berlaku, jadi jika NIP diubah, peserta login dengan NIP baru dan password yang sama.</li>
           <li><b>Hapus</b>: untuk peserta yang belum mengisi. <b>(Super Admin)</b> juga bisa menghapus yang sudah mengisi, jawabannya ikut hilang.</li>
           <li><b>Buka ulang (Super Admin)</b>: menghapus jawaban peserta terdaftar agar bisa mengisi lagi dengan password yang sama. Pakai saat peserta salah mengisi.</li>
-          <li>Gunakan filter perusahaan, status, sumber, dan kotak cari untuk menemukan data.</li>
+          <li>Gunakan filter perusahaan, status, jenis peserta, dan kotak cari untuk menemukan data.</li>
         </ul></details>
 
       <details class="panduan"><summary>7. Hasil dan Rekap</summary>
@@ -503,14 +504,14 @@
         <div><h3>Kategori stres per dimensi SDS</h3><div class="table-wrap"><table><thead><tr><th>Dimensi</th><th>Ringan</th><th>Sedang</th><th>Berat</th></tr></thead><tbody id="per-dimensi"></tbody></table></div></div>
       </div>
       <h3>Aktivitas terbaru</h3>
-      <div class="table-wrap"><table><thead><tr><th>Waktu mengisi</th><th>Nama</th><th>NIP</th><th>Sumber</th><th>Kelaikan SRQ</th><th>Kelaikan SDS</th></tr></thead><tbody id="per-aktivitas"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Waktu mengisi</th><th>Nama</th><th>NIP</th><th>Jenis Peserta</th><th>Kelaikan SRQ</th><th>Kelaikan SDS</th></tr></thead><tbody id="per-aktivitas"></tbody></table></div>
       <div class="halaman" id="hal-per-aktivitas"></div>
       <div class="toolbar" style="margin-top:18px"><h3 style="margin:0">Daftar peserta</h3><input type="search" id="per-cari" placeholder="Cari nama / NIP" style="width:220px"></div>
       <h3 id="per-j-belum"></h3>
-      <div class="table-wrap"><table><thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Tgl Lahir</th><th>Password</th><th>Sumber</th><th>Aksi</th></tr></thead><tbody id="per-belum-tb"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Tgl Lahir</th><th>Password</th><th>Jenis Peserta</th><th>Aksi</th></tr></thead><tbody id="per-belum-tb"></tbody></table></div>
       <div class="halaman" id="hal-per-belum"></div>
       <h3 id="per-j-sudah"></h3>
-      <div class="table-wrap"><table><thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Waktu mengisi</th><th>Sumber</th><th>SRQ (Ya)</th><th>Kelaikan SRQ</th><th>SDS total</th><th>Kelaikan SDS</th><th>Aksi</th></tr></thead><tbody id="per-sudah-tb"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>No</th><th>Nama</th><th>NIP</th><th>Waktu mengisi</th><th>Jenis Peserta</th><th>SRQ (Ya)</th><th>Kelaikan SRQ</th><th>SDS total</th><th>Kelaikan SDS</th><th>Aksi</th></tr></thead><tbody id="per-sudah-tb"></tbody></table></div>
       <div class="halaman" id="hal-per-sudah"></div>
       <h3 style="margin-top:22px">Tentang Aplikasi</h3>
       <p class="tentang">
@@ -819,7 +820,7 @@
     const per = $("f-per").value, st = $("f-status").value, sm = $("f-sumber").value, q = $("f-cari").value.trim().toLowerCase();
     return data.filter(r => (!per || kunciPer(r.identitas.perusahaan) === per)
       && (!st || (st === "sudah") === (r.status === "selesai"))
-      && (!sm || r.sumber === sm)
+      && (!sm || jenisPeserta(r.sumber) === (sm === "mandiri" ? "Mandiri" : "Terdaftar"))
       && (!q || (r.identitas.nama + " " + r.identitas.nip).toLowerCase().includes(q)));
   }
   function pager(el, total, hal, ganti, ukuran = UKURAN_HAL) {
@@ -828,7 +829,9 @@
       <span>Halaman ${hal} dari ${maks}</span><button type="button" class="btn sekunder kecil" ${hal >= maks ? "disabled" : ""} data-p="1">Berikutnya ›</button>`;
     el.querySelectorAll("button").forEach(b => b.addEventListener("click", () => ganti(hal + Number(b.dataset.p))));
   }
-  function badgeSumber(s) { return s === "bulk" ? badge("Bulk", "b-info") : s === "tambahan" ? badge("Tambahan", "b-info") : badge("Mandiri", "b-abu"); }
+  // Jenis Peserta: "Terdaftar" (didaftarkan admin: import bulk / tambahan) atau "Mandiri". Nilai tersimpan (bulk/tambahan/mandiri) tidak diubah.
+  function jenisPeserta(s) { return s === "mandiri" ? "Mandiri" : "Terdaftar"; }
+  function badgeSumber(s) { return s === "mandiri" ? badge("Mandiri", "b-abu") : badge("Terdaftar", "b-info"); }
   function renderPeserta() {
     const f = peserta_terfilter();
     const maks = Math.max(1, Math.ceil(f.length / UKURAN_HAL)); if (halPeserta > maks) halPeserta = maks;
@@ -1527,10 +1530,10 @@
 
   $("unduh-csv").addEventListener("click", () => {
     const sel = rekap_data(); if (!sel.length) return alert("Belum ada data untuk diunduh.");
-    const kol = ["Tanggal", "Nama", "NIP", "No. RM", "Tgl Lahir", "Perusahaan", "Dept. / Bagian", "Sumber", ...SDS.map((_, k) => `SDS ${k + 1}`), ...SRQ.map((_, k) => `SRQ ${k + 1}`)];
+    const kol = ["Tanggal", "Nama", "NIP", "No. RM", "Tgl Lahir", "Perusahaan", "Dept. / Bagian", "Jenis Peserta", ...SDS.map((_, k) => `SDS ${k + 1}`), ...SRQ.map((_, k) => `SRQ ${k + 1}`)];
     const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const isi = "﻿" + [kol.map(q).join(","), ...sel.map(r => { const i = r.identitas;
-      return [(r.dikirimPada || "").slice(0, 10), i.nama, i.nip, i.norm, i.tglLahir, i.perusahaan, i.dept || "", r.sumber, ...SDS.map((_, k) => r.sds?.[k + 1] ?? ""), ...SRQ.map((_, k) => r.srq?.[k + 1] ?? "")].map(q).join(",");
+      return [(r.dikirimPada || "").slice(0, 10), i.nama, i.nip, i.norm, i.tglLahir, i.perusahaan, i.dept || "", jenisPeserta(r.sumber), ...SDS.map((_, k) => r.sds?.[k + 1] ?? ""), ...SRQ.map((_, k) => r.srq?.[k + 1] ?? "")].map(q).join(",");
     })].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
     a.download = namaFile("csv", tglHariIni(), "Jawaban per Soal", namaPerPilihan("r-per") || "Semua Perusahaan"); a.click(); URL.revokeObjectURL(a.href);
@@ -1543,9 +1546,8 @@
   const dd2 = (n) => String(n).padStart(2, "0");
   function waktuLokal(iso) { const d = new Date(iso); return isNaN(d) ? "" : `${dd2(d.getDate())}-${dd2(d.getMonth() + 1)}-${d.getFullYear()} ${dd2(d.getHours())}:${dd2(d.getMinutes())}`; }
   function tglDMY(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || ""); }
-  const labelSumber = (s) => s === "bulk" ? "Bulk" : s === "tambahan" ? "Tambahan" : s === "mandiri" ? "Mandiri" : (s || "");
-  const JUDUL_IDENT = ["No", "Tanggal Pengisian", "Nama Lengkap", "NIP", "No. RM", "Tanggal Lahir", "Nama Perusahaan", "Dept. / Bagian", "Sumber"];
-  const LEBAR_IDENT = [6, 18, 30, 18, 12, 14, 30, 24, 11];
+  const JUDUL_IDENT = ["No", "Tanggal Pengisian", "Nama Lengkap", "NIP", "No. RM", "Tanggal Lahir", "Nama Perusahaan", "Dept. / Bagian", "Jenis Peserta"];
+  const LEBAR_IDENT = [6, 18, 30, 18, 12, 14, 30, 24, 14];
 
   function sheetJawaban(wb, nama, baris, teksSoal, pakaiTeks, ambil) {
     const ws = wb.addWorksheet(nama);
@@ -1561,7 +1563,7 @@
     for (let k = 0; k < teksSoal.length; k++) ws.getColumn(JUDUL_IDENT.length + k + 1).width = pakaiTeks ? 24 : 9;
     baris.forEach((r, x) => {
       const i = r.identitas || {};
-      const isi = [x + 1, waktuLokal(r.dikirimPada), String(i.nama || ""), String(i.nip || ""), String(i.norm || ""), tglDMY(i.tglLahir), String(i.perusahaan || ""), String(i.dept || ""), labelSumber(r.sumber),
+      const isi = [x + 1, waktuLokal(r.dikirimPada), String(i.nama || ""), String(i.nip || ""), String(i.norm || ""), tglDMY(i.tglLahir), String(i.perusahaan || ""), String(i.dept || ""), jenisPeserta(r.sumber),
         ...teksSoal.map((_, k) => ambil(r, k + 1))];
       isi.forEach((v, k) => {
         const c = ws.getCell(x + 2, k + 1); c.value = v; c.border = GARIS; c.font = { name: "Calibri", size: 11 };
@@ -1630,7 +1632,7 @@
     y += 7;
 
     // Identitas (kiri) + tanda tangan (kanan)
-    const ident = [["Nama Lengkap", i.nama], ["NIP", i.nip], ["Dept. / Bagian", i.dept || "-"], ["Tanggal Lahir", tglIndo(i.tglLahir)],
+    const ident = [["Nama Lengkap", i.nama], ["NIP", i.nip], ["Dept. / Bagian", i.dept || "-"], ["Jenis Peserta", jenisPeserta(r.sumber)], ["Tanggal Lahir", tglIndo(i.tglLahir)],
       ["Nama Perusahaan", i.perusahaan], ["Waktu Pengisian", waktuLokal(r.dikirimPada)]];
     const kotakX = 140, kotakW = R - kotakX;
     doc.autoTable({
