@@ -452,7 +452,7 @@
 
       <details class="panduan"><summary>6. Peserta: edit, hapus, buka ulang</summary>
         <ul>
-          <li><b>Edit identitas</b>: ubah nama, NIP, No RM, tanggal lahir, perusahaan. Jawaban dan tanda tangan tidak tersentuh. Password lama tetap berlaku, jadi jika NIP diubah, peserta login dengan NIP baru dan password yang sama.</li>
+          <li><b>Edit identitas</b>: ubah nama, NIP, No RM, tanggal lahir, perusahaan, Dept. / Bagian. Jawaban dan tanda tangan tidak tersentuh. Password lama tetap berlaku, jadi jika NIP diubah, peserta login dengan NIP baru dan password yang sama.</li>
           <li><b>Hapus</b>: untuk peserta yang belum mengisi. <b>(Super Admin)</b> juga bisa menghapus yang sudah mengisi, jawabannya ikut hilang.</li>
           <li><b>Buka ulang (Super Admin)</b>: menghapus jawaban peserta terdaftar agar bisa mengisi lagi dengan password yang sama. Pakai saat peserta salah mengisi.</li>
           <li>Gunakan filter perusahaan, status, sumber, dan kotak cari untuk menemukan data.</li>
@@ -847,9 +847,9 @@
   function unduhDaftar(baris, nama) {
     if (!butuhXlsx()) return;
     if (!baris.length) return alert("Tidak ada data untuk diunduh.");
-    const ws = XLSX.utils.aoa_to_sheet([["NO", "NAMA", "NIP", "TGL LAHIR", "PERUSAHAAN", "PASSWORD", "STATUS"],
-      ...baris.map((r, i) => [i + 1, r.identitas.nama, r.identitas.nip, tglIndo(r.identitas.tglLahir), r.identitas.perusahaan, r.password || "", r.status === "selesai" ? "Sudah mengisi" : "Belum mengisi"])]);
-    ws["!cols"] = [{ wch: 5 }, { wch: 30 }, { wch: 14 }, { wch: 14 }, { wch: 28 }, { wch: 12 }, { wch: 16 }];
+    const ws = XLSX.utils.aoa_to_sheet([["NO", "NAMA", "NIP", "TGL LAHIR", "PERUSAHAAN", "DEPT. / BAGIAN", "PASSWORD", "STATUS"],
+      ...baris.map((r, i) => [i + 1, r.identitas.nama, r.identitas.nip, tglIndo(r.identitas.tglLahir), r.identitas.perusahaan, r.identitas.dept || "", r.password || "", r.status === "selesai" ? "Sudah mengisi" : "Belum mengisi"])]);
+    ws["!cols"] = [{ wch: 5 }, { wch: 30 }, { wch: 14 }, { wch: 14 }, { wch: 28 }, { wch: 22 }, { wch: 12 }, { wch: 16 }];
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Peserta"); unduhXlsx(wb, nama);
   }
   $("unduh-peserta").addEventListener("click", () => unduhDaftar(peserta_terfilter(), namaFile("xlsx", tglHariIni(), "Daftar Peserta", namaPerPilihan("f-per"))));
@@ -897,6 +897,7 @@
     bukaModal(`<div class="toolbar"><h2 style="margin:0">Detail Hasil</h2><div class="aksi" style="margin:0"><button type="button" class="btn sekunder kecil" data-aksi="pdf" data-id="${esc(r.id)}">Unduh PDF jawaban</button><button type="button" class="btn sekunder kecil" data-tutup>Tutup</button></div></div>
       <div class="kv"><div>Nama Lengkap</div><div>${esc(i.nama)}</div><div>NIP</div><div>${esc(i.nip)}</div><div>No. RM</div><div>${esc(i.norm)}</div>
         <div>Tanggal Lahir</div><div>${esc(tglIndo(i.tglLahir))}</div><div>Nama Perusahaan</div><div>${esc(i.perusahaan)}</div>
+        <div>Dept. / Bagian</div><div>${esc(i.dept || "-")}</div>
         <div>Pernyataan pengisi</div><div>${r.pernyataan ? "Menyatakan mengisi sendiri dengan jujur (dicentang saat mengirim)" : "-"}</div>
         <div>SRQ-20</div><div>${n.srqJumlahY} Ya → ${esc(n.srqKesimpulan)} → <b>${n.kelaikanSRQ}</b></div>
         <div>SDS 30</div><div>Total ${n.totalSDS} → <b>${n.kelaikanSDS}</b></div></div>
@@ -917,10 +918,11 @@
         <div class="field"><label>No. RM</label><input type="text" id="e-norm" value="${esc(i.norm)}"></div>
         <div class="field"><label>Tanggal Lahir</label><input type="date" id="e-tgl" value="${esc(i.tglLahir)}"></div>
         <div class="field"><label>Nama Perusahaan</label><input type="text" id="e-per" list="daftar-per" value="${esc(i.perusahaan)}"></div>
+        <div class="field"><label>Dept. / Bagian</label><input type="text" id="e-dept" maxlength="100" value="${esc(i.dept)}"></div>
         <div class="aksi"><button type="submit" class="btn">Simpan</button></div><div id="pesan-edit" class="pesan" hidden></div></form>`, true);
     $("form-edit").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const j = await api("ubahIdentitas", { id: r.id, identitas: { nama: $("e-nama").value, nip: $("e-nip").value, norm: $("e-norm").value, tglLahir: $("e-tgl").value, perusahaan: $("e-per").value } });
+      const j = await api("ubahIdentitas", { id: r.id, identitas: { nama: $("e-nama").value, nip: $("e-nip").value, norm: $("e-norm").value, tglLahir: $("e-tgl").value, perusahaan: $("e-per").value, dept: $("e-dept").value } });
       if (!j.ok) return pesanDi($("pesan-edit"), j.pesan, "err");
       tutupModal(); await muatData();
     });
@@ -1520,10 +1522,10 @@
 
   $("unduh-csv").addEventListener("click", () => {
     const sel = rekap_data(); if (!sel.length) return alert("Belum ada data untuk diunduh.");
-    const kol = ["Tanggal", "Nama", "NIP", "No. RM", "Tgl Lahir", "Perusahaan", "Sumber", ...SDS.map((_, k) => `SDS ${k + 1}`), ...SRQ.map((_, k) => `SRQ ${k + 1}`)];
+    const kol = ["Tanggal", "Nama", "NIP", "No. RM", "Tgl Lahir", "Perusahaan", "Dept. / Bagian", "Sumber", ...SDS.map((_, k) => `SDS ${k + 1}`), ...SRQ.map((_, k) => `SRQ ${k + 1}`)];
     const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
     const isi = "﻿" + [kol.map(q).join(","), ...sel.map(r => { const i = r.identitas;
-      return [(r.dikirimPada || "").slice(0, 10), i.nama, i.nip, i.norm, i.tglLahir, i.perusahaan, r.sumber, ...SDS.map((_, k) => r.sds?.[k + 1] ?? ""), ...SRQ.map((_, k) => r.srq?.[k + 1] ?? "")].map(q).join(",");
+      return [(r.dikirimPada || "").slice(0, 10), i.nama, i.nip, i.norm, i.tglLahir, i.perusahaan, i.dept || "", r.sumber, ...SDS.map((_, k) => r.sds?.[k + 1] ?? ""), ...SRQ.map((_, k) => r.srq?.[k + 1] ?? "")].map(q).join(",");
     })].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([isi], { type: "text/csv;charset=utf-8" }));
     a.download = namaFile("csv", tglHariIni(), "Jawaban per Soal", namaPerPilihan("r-per") || "Semua Perusahaan"); a.click(); URL.revokeObjectURL(a.href);
@@ -1537,8 +1539,8 @@
   function waktuLokal(iso) { const d = new Date(iso); return isNaN(d) ? "" : `${dd2(d.getDate())}-${dd2(d.getMonth() + 1)}-${d.getFullYear()} ${dd2(d.getHours())}:${dd2(d.getMinutes())}`; }
   function tglDMY(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}-${m[2]}-${m[1]}` : (iso || ""); }
   const labelSumber = (s) => s === "bulk" ? "Bulk" : s === "tambahan" ? "Tambahan" : s === "mandiri" ? "Mandiri" : (s || "");
-  const JUDUL_IDENT = ["No", "Tanggal Pengisian", "Nama Lengkap", "NIP", "No. RM", "Tanggal Lahir", "Nama Perusahaan", "Sumber"];
-  const LEBAR_IDENT = [6, 18, 30, 18, 12, 14, 30, 11];
+  const JUDUL_IDENT = ["No", "Tanggal Pengisian", "Nama Lengkap", "NIP", "No. RM", "Tanggal Lahir", "Nama Perusahaan", "Dept. / Bagian", "Sumber"];
+  const LEBAR_IDENT = [6, 18, 30, 18, 12, 14, 30, 24, 11];
 
   function sheetJawaban(wb, nama, baris, teksSoal, pakaiTeks, ambil) {
     const ws = wb.addWorksheet(nama);
@@ -1554,12 +1556,12 @@
     for (let k = 0; k < teksSoal.length; k++) ws.getColumn(JUDUL_IDENT.length + k + 1).width = pakaiTeks ? 24 : 9;
     baris.forEach((r, x) => {
       const i = r.identitas || {};
-      const isi = [x + 1, waktuLokal(r.dikirimPada), String(i.nama || ""), String(i.nip || ""), String(i.norm || ""), tglDMY(i.tglLahir), String(i.perusahaan || ""), labelSumber(r.sumber),
+      const isi = [x + 1, waktuLokal(r.dikirimPada), String(i.nama || ""), String(i.nip || ""), String(i.norm || ""), tglDMY(i.tglLahir), String(i.perusahaan || ""), String(i.dept || ""), labelSumber(r.sumber),
         ...teksSoal.map((_, k) => ambil(r, k + 1))];
       isi.forEach((v, k) => {
         const c = ws.getCell(x + 2, k + 1); c.value = v; c.border = GARIS; c.font = { name: "Calibri", size: 11 };
-        c.alignment = { horizontal: k === 2 || k === 6 ? "left" : "center", vertical: "middle" };
-        if (k >= 1 && k <= 6) c.numFmt = "@";   // teks, supaya NIP berawalan 0 tidak rusak
+        c.alignment = { horizontal: k === 2 || k === 6 || k === 7 ? "left" : "center", vertical: "middle" };
+        if (k >= 1 && k <= 7) c.numFmt = "@";   // teks, supaya NIP berawalan 0 tidak rusak
       });
     });
     ws.views = [{ state: "frozen", xSplit: 4, ySplit: 1 }];
@@ -1624,7 +1626,7 @@
 
     // Identitas (kiri) + tanda tangan (kanan)
     const ident = [["Nama Lengkap", i.nama], ["NIP", i.nip], ["No. RM", i.norm || "-"], ["Tanggal Lahir", tglIndo(i.tglLahir)],
-      ["Nama Perusahaan", i.perusahaan], ["Waktu Pengisian", waktuLokal(r.dikirimPada)]];
+      ["Nama Perusahaan", i.perusahaan], ["Dept. / Bagian", i.dept || "-"], ["Waktu Pengisian", waktuLokal(r.dikirimPada)]];
     const kotakX = 140, kotakW = R - kotakX;
     doc.autoTable({
       startY: y, margin: { left: L, right: R - kotakX + 4 }, theme: "plain",
