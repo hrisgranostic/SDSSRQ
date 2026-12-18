@@ -669,7 +669,12 @@
     try {
       const r = await fetch(APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body), signal: ctl.signal });
       const teks = await r.text();
-      try { return JSON.parse(teks); }
+      try {
+        const j = JSON.parse(teks);
+        // Balasan yang bentuknya tidak dikenal: tampilkan isinya supaya penyebabnya kelihatan (bukan kotak merah kosong)
+        if (!j || typeof j !== "object" || (!j.ok && !j.pesan)) return { ok: false, pesan: "Balasan server tidak dikenal (HTTP " + r.status + "): " + teks.slice(0, 400) };
+        return j;
+      }
       catch (_) { return { ok: false, pesan: "Server membalas dengan data yang tidak dikenali. Biasanya karena deploy belum diatur 'Who has access: Anyone', atau URL yang dipakai bukan yang berakhiran /exec. Deploy ulang (New version) lalu coba lagi." }; }
     } catch (e) {
       return { ok: false, pesan: e.name === "AbortError" ? "Server terlalu lama membalas (lebih dari 45 detik). Tunggu sebentar lalu coba lagi." : "Tidak bisa terhubung ke server. Periksa internet dan URL backend, lalu pastikan deploy memakai 'Who has access: Anyone'." };
